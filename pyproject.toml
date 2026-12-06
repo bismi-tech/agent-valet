@@ -4,12 +4,16 @@ version = "0.1.0"
 description = "Stateful, task-scoped authorization for AI agents with cloud credentials"
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Mohamed Fiham Mohamed Marzook" }]
+authors = [{ name = "Fiham Marzook" }]
 requires-python = ">=3.11"
 dependencies = [
     "boto3",
     "pydantic",
 ]
+
+[project.urls]
+Homepage = "https://github.com/bismi-tech/agent-valet"
+Author = "https://fihammarzook.com"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]

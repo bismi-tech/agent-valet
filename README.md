@@ -202,7 +202,7 @@ the three layers must stay deterministic. A model may *propose* a slip, never
 
 ```bibtex
 @misc{marzook2026agentvalet,
-  author = {Mohamed Fiham Mohamed Marzook},
+  author = {Fiham Marzook},
   title  = {Agent Valet: Stateful, Task-Scoped Authorization for AI Agents with Cloud Credentials},
   year   = {2026},
   note   = {Georgia Tech CS/PUBP/ECE 6727 Cybersecurity Practicum},
@@ -212,7 +212,7 @@ the three layers must stay deterministic. A model may *propose* a slip, never
 
 ## License
 
-[MIT](LICENSE) © 2026 Mohamed Fiham Mohamed Marzook.
+[MIT](LICENSE) © 2026 Fiham Marzook — [fihammarzook.com](https://fihammarzook.com).
 
 ---
 

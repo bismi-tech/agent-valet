@@ -3,9 +3,11 @@ title: "Agent Valet: Stateful, Task-Scoped Authorization for AI Agents with Clou
 message: "If you use this software or its ideas, please cite it as below."
 type: software
 authors:
-  - given-names: "Mohamed Fiham"
-    family-names: "Mohamed Marzook"
+  - given-names: "Fiham"
+    family-names: "Marzook"
+    website: "https://fihammarzook.com"
 repository-code: "https://github.com/bismi-tech/agent-valet"
+url: "https://fihammarzook.com"
 abstract: >-
   Agent Valet is a research prototype and evaluation harness for stateful,
   task-scoped authorization of AI agents that hold cloud credentials. It moves
