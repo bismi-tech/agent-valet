@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "Agent Valet: Stateful, Task-Scoped Authorization for AI Agents with Cloud Credentials"
+message: "If you use this software or its ideas, please cite it as below."
+type: software
+authors:
+  - given-names: "Mohamed Fiham"
+    family-names: "Mohamed Marzook"
+repository-code: "https://github.com/bismi-tech/agent-valet"
+abstract: >-
+  Agent Valet is a research prototype and evaluation harness for stateful,
+  task-scoped authorization of AI agents that hold cloud credentials. It moves
+  enforcement out of the model and into the cloud provider via short-lived,
+  per-task permission slips (AWS STS session policies), org-wide guardrails
+  (SCPs and S3 Object Lock), and a deterministic runtime watchdog, so that an
+  agent mistake or hijack is contained at the provider rather than policed by
+  another language model.
+keywords:
+  - ai-agents
+  - prompt-injection
+  - llm-security
+  - aws-iam
+  - least-privilege
+  - confused-deputy
+  - agent-security
+license: MIT
+date-released: "2026-12-06"
+version: "0.1.0"

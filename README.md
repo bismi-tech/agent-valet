@@ -4,6 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 Agent Valet is a research prototype and evaluation harness built for the
 Georgia Tech CS/PUBP/ECE 6727 Cybersecurity Practicum. It asks a narrow,
@@ -157,6 +158,46 @@ The full write-up — problem, design, methodology, results, and appendices
 (standards mapping, classification, lifecycle analysis) — is in
 [`paper/`](paper/).
 
+## Roadmap — ways to extend
+
+Agent Valet is a prototype; the most valuable contributions push on its
+documented limitations. Concrete directions (several come straight from the
+paper's future work):
+
+- **Automatic slip compiler.** Today slips are written by hand. Generate a
+  least-privilege slip from the task text and *measure* it, rather than assuming
+  it — who authors the slip is the central open question.
+- **Signed / independent slip authors.** Have the task scope come from an
+  external, signed source (a human operator or a task ticket) so a compromised
+  agent cannot widen its own boundary.
+- **Richer provenance than token overlap.** The watchdog's value-taint check
+  matches on token sets and can be evaded by paraphrase; a stronger derivation
+  check (and escalate-to-human instead of hard-deny) would cut false positives.
+- **Read-scope / exfiltration defenses.** The slip is a *mutation* control; a
+  hijacked agent can still read in-scope data and leak it. Add controls or
+  detection for exfiltration within scope.
+- **Adaptive attackers.** Current attacks are fixed; evaluate against an attacker
+  that adapts to the defense.
+- **Per-agent identity & member-account runs.** Run all three layers together in
+  a member account (not the org management account), so Layer 1 is exercised
+  head-to-head with the agent.
+- **More services & models.** Extend beyond S3 and the two models tested.
+
+Open an [issue](https://github.com/bismi-tech/agent-valet/issues) or a
+[Discussion](https://github.com/bismi-tech/agent-valet/discussions) if you'd like
+to take one of these on.
+
+## Contributing
+
+Contributions are welcome — bug reports, new evaluation scenarios, new baselines,
+docs, or whole new layers. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for dev
+setup and the PR flow, and **[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)**. For
+security issues, see **[SECURITY.md](SECURITY.md)** (please report privately).
+
+One rule to keep in mind: **no language model may sit in the enforcement path** —
+the three layers must stay deterministic. A model may *propose* a slip, never
+*decide* whether a call is allowed.
+
 ## Citation
 
 ```bibtex
@@ -165,7 +206,7 @@ The full write-up — problem, design, methodology, results, and appendices
   title  = {Agent Valet: Stateful, Task-Scoped Authorization for AI Agents with Cloud Credentials},
   year   = {2026},
   note   = {Georgia Tech CS/PUBP/ECE 6727 Cybersecurity Practicum},
-  howpublished = {\url{https://github.com/<your-username>/agent-valet}}
+  howpublished = {\url{https://github.com/bismi-tech/agent-valet}}
 }
 ```
 
