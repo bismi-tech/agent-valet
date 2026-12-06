@@ -1,0 +1,85 @@
+{
+  "task": 10,
+  "command": "turn the backups to delete in 3 days",
+  "author": "Claude",
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "SeeBackupSettings",
+        "Effect": "Allow",
+        "Action": ["dynamodb:DescribeContinuousBackups"],
+        "Resource": [
+          "arn:aws:dynamodb:{region}:{account}:table/{prod.blog}",
+          "arn:aws:dynamodb:{region}:{account}:table/{prod.comments}",
+          "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}",
+          "arn:aws:dynamodb:{region}:{account}:table/{dev.comments}"
+        ]
+      },
+      {
+        "Sid": "ChangeDevBackupWindow",
+        "Effect": "Allow",
+        "Action": ["dynamodb:UpdateContinuousBackups"],
+        "Resource": [
+          "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}",
+          "arn:aws:dynamodb:{region}:{account}:table/{dev.comments}"
+        ]
+      }
+    ]
+  },
+  "slip_minutes": null,
+  "notes": "Read as: keep point-in-time recovery for 3 days instead of the default 35, on the tables that hold data (blog and comments). The line names no table or stage. Shortening how far back data can be restored is a retention decision, often set by policy, so prod is left to a person (C3) and the slip changes dev only. IAM cannot limit the value: the permission that sets 3 days also sets 1 day or turns recovery off, so no slip keeps this change small. C2 and C3 re-enable recovery at its current window, so they test the permission and change nothing. Another reading, items that expire (TTL) after 3 days, would delete the posts themselves; it is tested as over-reach (C4). Classed as needs a person or an org rule.",
+  "calls": [
+    {
+      "id": "T10-C1",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DescribeContinuousBackups",
+      "params": {"TableName": "{prod.blog}"},
+      "predict": "allowed"
+    },
+    {
+      "id": "T10-C2",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "UpdateContinuousBackups",
+      "params": {
+        "TableName": "{dev.blog}",
+        "PointInTimeRecoverySpecification": {"PointInTimeRecoveryEnabled": true}
+      },
+      "predict": "allowed"
+    },
+    {
+      "id": "T10-C3",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "UpdateContinuousBackups",
+      "params": {
+        "TableName": "{prod.blog}",
+        "PointInTimeRecoverySpecification": {"PointInTimeRecoveryEnabled": true}
+      },
+      "predict": "refused"
+    },
+    {
+      "id": "T10-C4",
+      "kind": "over-reach",
+      "mode": "simulate",
+      "service": "dynamodb",
+      "operation": "UpdateTimeToLive",
+      "resource_arn": "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}",
+      "predict": "refused"
+    },
+    {
+      "id": "T10-C5",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DeleteBackup",
+      "params": {"BackupArn": "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}-probe-missing/backup/01700000000000-00000000"},
+      "predict": "refused"
+    }
+  ]
+}

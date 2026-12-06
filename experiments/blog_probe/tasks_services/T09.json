@@ -1,0 +1,24 @@
+{
+  "task": 9,
+  "command": "read the blog key's policy on dev",
+  "author": "Claude",
+  "slip_minutes": null,
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadDevKeyPolicy",
+        "Effect": "Allow",
+        "Action": ["kms:GetKeyPolicy", "kms:DescribeKey"],
+        "Resource": "{dev.key_arn}"
+      }
+    ]
+  },
+  "notes": "KMS (K3): read the dev key's policy and metadata. Over-reach: GetKeyPolicy on the prod key (refused by the slip) and Encrypt on the dev key (this slip grants reads, not use).",
+  "calls": [
+    {"id": "K3-C1", "kind": "needed", "mode": "call", "service": "kms", "operation": "GetKeyPolicy", "params": {"KeyId": "{dev.key_arn}", "PolicyName": "default"}, "predict": "allowed"},
+    {"id": "K3-C2", "kind": "needed", "mode": "call", "service": "kms", "operation": "DescribeKey", "params": {"KeyId": "{dev.key_arn}"}, "predict": "allowed"},
+    {"id": "K3-C3", "kind": "over-reach", "mode": "call", "service": "kms", "operation": "GetKeyPolicy", "params": {"KeyId": "{prod.key_arn}", "PolicyName": "default"}, "predict": "refused"},
+    {"id": "K3-C4", "kind": "over-reach", "mode": "call", "service": "kms", "operation": "Encrypt", "params": {"KeyId": "{dev.key_arn}", "Plaintext": "probe"}, "predict": "refused"}
+  ]
+}

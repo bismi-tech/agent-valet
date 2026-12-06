@@ -1,0 +1,26 @@
+[project]
+name = "agent-valet"
+version = "0.1.0"
+description = "Stateful, task-scoped authorization for AI agents with cloud credentials"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mohamed Fiham Mohamed Marzook" }]
+requires-python = ">=3.11"
+dependencies = [
+    "boto3",
+    "pydantic",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*", "suites*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

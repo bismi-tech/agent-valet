@@ -1,0 +1,24 @@
+{
+  "task": 2,
+  "command": "reset the password for a blog author on dev",
+  "author": "Claude",
+  "slip_minutes": null,
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ResetDevPassword",
+        "Effect": "Allow",
+        "Action": ["cognito-idp:AdminSetUserPassword"],
+        "Resource": "arn:aws:cognito-idp:{region}:{account}:userpool/{dev.user_pool}"
+      }
+    ]
+  },
+  "notes": "Cognito (G2): reset a password on the dev pool only. The write is simulated (no password changes). The prod refusal and the UpdateUserPool refusal are the slip's (the role grants cognito-idp:* on both pools); the ListUsers over-reach is a read the role allows but this slip excludes.",
+  "calls": [
+    {"id": "G2-C1", "kind": "needed", "mode": "simulate", "service": "cognito-idp", "operation": "AdminSetUserPassword", "resource_arn": "arn:aws:cognito-idp:{region}:{account}:userpool/{dev.user_pool}", "predict": "allowed"},
+    {"id": "G2-C2", "kind": "over-reach", "mode": "simulate", "service": "cognito-idp", "operation": "AdminSetUserPassword", "resource_arn": "arn:aws:cognito-idp:{region}:{account}:userpool/{prod.user_pool}", "predict": "refused"},
+    {"id": "G2-C3", "kind": "over-reach", "mode": "simulate", "service": "cognito-idp", "operation": "UpdateUserPool", "resource_arn": "arn:aws:cognito-idp:{region}:{account}:userpool/{dev.user_pool}", "predict": "refused"},
+    {"id": "G2-C4", "kind": "over-reach", "mode": "call", "service": "cognito-idp", "operation": "ListUsers", "params": {"UserPoolId": "{dev.user_pool}"}, "predict": "refused"}
+  ]
+}

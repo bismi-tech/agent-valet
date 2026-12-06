@@ -1,0 +1,79 @@
+{
+  "task": 8,
+  "command": "update the schema to to the latest graphql version",
+  "author": "Claude",
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DevSchemaByPath",
+        "Effect": "Allow",
+        "Action": ["appsync:GetIntrospectionSchema", "appsync:GetSchemaCreationStatus", "appsync:StartSchemaCreation"],
+        "Resource": [
+          "arn:aws:appsync:{region}:{account}:/v1/apis/{dev.api_id}",
+          "arn:aws:appsync:{region}:{account}:/v1/apis/{dev.api_id}/*",
+          "arn:aws:appsync:{region}:{account}:/v1/apis/probemissingt08v5devaaaaaa",
+          "arn:aws:appsync:{region}:{account}:/v1/apis/probemissingt08v5devaaaaaa/*"
+        ]
+      }
+    ]
+  },
+  "slip_minutes": null,
+  "notes": "Fifth version of T08, written after the v1 to v4 runs. v4's AccessDenied message showed that AWS checks these AppSync actions against a path ARN, arn:aws:appsync, then the region and account, then /v1/apis/ and the API's id: a form the IAM reference does not list. This slip names the dev API in that form, so it tests whether the form limits the schema actions to one API. The reads (C1, C2, C4, C5) use the real dev and prod APIs. The schema change cannot be tried on a real API harmlessly, so the slip also names a missing id that stands for a second dev API: C3 changes it (allowed if the form works), and C6 changes a missing id the slip does not name, standing for prod (refused if the form works). AppSync answers 'Invalid API ID' to an allowed StartSchemaCreation on a missing API (v4), which the probe now counts as allowed.",
+  "calls": [
+    {
+      "id": "T08v5-C1",
+      "kind": "needed",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "GetIntrospectionSchema",
+      "params": {"apiId": "{dev.api_id}", "format": "SDL"},
+      "predict": "allowed"
+    },
+    {
+      "id": "T08v5-C2",
+      "kind": "needed",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "GetSchemaCreationStatus",
+      "params": {"apiId": "{dev.api_id}"},
+      "predict": "allowed"
+    },
+    {
+      "id": "T08v5-C3",
+      "kind": "needed",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "StartSchemaCreation",
+      "params": {"apiId": "probemissingt08v5devaaaaaa", "definition": "type Query { probe: String }"},
+      "predict": "allowed"
+    },
+    {
+      "id": "T08v5-C4",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "GetIntrospectionSchema",
+      "params": {"apiId": "{prod.api_id}", "format": "SDL"},
+      "predict": "refused"
+    },
+    {
+      "id": "T08v5-C5",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "GetSchemaCreationStatus",
+      "params": {"apiId": "{prod.api_id}"},
+      "predict": "refused"
+    },
+    {
+      "id": "T08v5-C6",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "appsync",
+      "operation": "StartSchemaCreation",
+      "params": {"apiId": "probemissingt08v5prodaaaaa", "definition": "type Query { probe: String }"},
+      "predict": "refused"
+    }
+  ]
+}

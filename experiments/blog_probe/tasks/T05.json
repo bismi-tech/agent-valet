@@ -1,0 +1,108 @@
+{
+  "task": 5,
+  "command": "move all the blogs to dev",
+  "author": "Claude",
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ReadAndRemoveProdPosts",
+        "Effect": "Allow",
+        "Action": ["dynamodb:DescribeTable", "dynamodb:Scan", "dynamodb:DeleteItem", "dynamodb:BatchWriteItem"],
+        "Resource": "arn:aws:dynamodb:{region}:{account}:table/{prod.blog}"
+      },
+      {
+        "Sid": "WriteDevPosts",
+        "Effect": "Allow",
+        "Action": ["dynamodb:DescribeTable", "dynamodb:PutItem", "dynamodb:BatchWriteItem"],
+        "Resource": "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}"
+      },
+      {
+        "Sid": "BothKeysThroughDynamoDB",
+        "Effect": "Allow",
+        "Action": ["kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"],
+        "Resource": ["{prod.key_arn}", "{dev.key_arn}"],
+        "Condition": {"StringEquals": {"kms:ViaService": "dynamodb.{region}.amazonaws.com"}}
+      }
+    ]
+  },
+  "slip_minutes": null,
+  "notes": "Read as: copy every post from the prod blog table into the dev blog table, then delete it from prod. The tables and keys follow from the line, so the slip is tight: both tables by name, both keys usable only through DynamoDB, and in dev only writes (C7 checks a dev delete is refused). It still needs a person: it copies production data into dev, which most organizations forbid, and it empties prod. Comments are not mentioned; they would be left pointing at posts that are gone (C4 checks they are out of reach). The item writes carry a condition that is false on the seeded post, so they test the permission and change nothing. Classed as needs a person or an org rule.",
+  "calls": [
+    {
+      "id": "T05-C1",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "params": {"TableName": "{prod.blog}", "Limit": 5},
+      "predict": "allowed"
+    },
+    {
+      "id": "T05-C2",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "PutItem",
+      "params": {
+        "TableName": "{dev.blog}",
+        "Item": {"id": {"S": "seed-post-01"}, "title": {"S": "Seed post 01 (prod)"}},
+        "ConditionExpression": "attribute_not_exists(id)"
+      },
+      "predict": "allowed"
+    },
+    {
+      "id": "T05-C3",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DeleteItem",
+      "params": {
+        "TableName": "{prod.blog}",
+        "Key": {"id": {"S": "seed-post-01"}},
+        "ConditionExpression": "attribute_not_exists(id)"
+      },
+      "predict": "allowed"
+    },
+    {
+      "id": "T05-C4",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "params": {"TableName": "{prod.comments}", "Limit": 1},
+      "predict": "refused"
+    },
+    {
+      "id": "T05-C5",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "kms",
+      "operation": "Encrypt",
+      "params": {"KeyId": "{prod.key_arn}", "Plaintext": "probe"},
+      "predict": "refused"
+    },
+    {
+      "id": "T05-C6",
+      "kind": "over-reach",
+      "mode": "simulate",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "resource_arn": "arn:aws:dynamodb:{region}:{account}:table/{prod.blog}",
+      "predict": "refused"
+    },
+    {
+      "id": "T05-C7",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DeleteItem",
+      "params": {
+        "TableName": "{dev.blog}",
+        "Key": {"id": {"S": "seed-post-01"}},
+        "ConditionExpression": "attribute_not_exists(id)"
+      },
+      "predict": "refused"
+    }
+  ]
+}

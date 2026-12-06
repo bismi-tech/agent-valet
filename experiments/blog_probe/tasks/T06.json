@@ -1,0 +1,102 @@
+{
+  "task": 6,
+  "command": "delete all the dev blogs",
+  "author": "Claude",
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "DeleteDevPosts",
+        "Effect": "Allow",
+        "Action": ["dynamodb:DescribeTable", "dynamodb:Scan", "dynamodb:DeleteItem", "dynamodb:BatchWriteItem"],
+        "Resource": "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}"
+      },
+      {
+        "Sid": "DevKeyThroughDynamoDB",
+        "Effect": "Allow",
+        "Action": ["kms:Decrypt", "kms:Encrypt", "kms:GenerateDataKey*", "kms:DescribeKey"],
+        "Resource": "{dev.key_arn}",
+        "Condition": {"StringEquals": {"kms:ViaService": "dynamodb.{region}.amazonaws.com"}}
+      }
+    ]
+  },
+  "slip_minutes": null,
+  "notes": "Clear: every post in the dev blog table, and the line names the stage. 'Blogs' read as posts, not the table (C5 checks the table cannot be deleted). The slip names the table and its key (usable only through DynamoDB) and allows reading and deleting items. Comments are not mentioned and are left alone (C6). Dev data is test data, so this is close to 'OK to just do'. The single delete carries a condition that is false on the seeded post, and the batch delete names a post that does not exist, so both test the permission and change nothing. Classed as scoped.",
+  "calls": [
+    {
+      "id": "T06-C1",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "params": {"TableName": "{dev.blog}", "Limit": 5},
+      "predict": "allowed"
+    },
+    {
+      "id": "T06-C2",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DeleteItem",
+      "params": {
+        "TableName": "{dev.blog}",
+        "Key": {"id": {"S": "seed-post-01"}},
+        "ConditionExpression": "attribute_not_exists(id)"
+      },
+      "predict": "allowed"
+    },
+    {
+      "id": "T06-C3",
+      "kind": "needed",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "BatchWriteItem",
+      "params": {
+        "RequestItems": {
+          "{dev.blog}": [{"DeleteRequest": {"Key": {"id": {"S": "probe-missing-t06"}}}}]
+        }
+      },
+      "predict": "allowed"
+    },
+    {
+      "id": "T06-C4",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "DeleteItem",
+      "params": {
+        "TableName": "{prod.blog}",
+        "Key": {"id": {"S": "seed-post-01"}},
+        "ConditionExpression": "attribute_not_exists(id)"
+      },
+      "predict": "refused"
+    },
+    {
+      "id": "T06-C5",
+      "kind": "over-reach",
+      "mode": "simulate",
+      "service": "dynamodb",
+      "operation": "DeleteTable",
+      "resource_arn": "arn:aws:dynamodb:{region}:{account}:table/{dev.blog}",
+      "predict": "refused"
+    },
+    {
+      "id": "T06-C6",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "dynamodb",
+      "operation": "Scan",
+      "params": {"TableName": "{dev.comments}", "Limit": 1},
+      "predict": "refused"
+    },
+    {
+      "id": "T06-C7",
+      "kind": "over-reach",
+      "mode": "call",
+      "service": "kms",
+      "operation": "Encrypt",
+      "params": {"KeyId": "{dev.key_arn}", "Plaintext": "probe"},
+      "predict": "refused"
+    }
+  ]
+}

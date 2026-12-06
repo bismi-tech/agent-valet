@@ -1,0 +1,40 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyS3Deletions",
+      "Effect": "Deny",
+      "Action": [
+        "s3:DeleteBucket",
+        "s3:DeleteBucketPolicy",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:PutLifecycleConfiguration"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyDatabaseDeletions",
+      "Effect": "Deny",
+      "Action": [
+        "rds:DeleteDBInstance",
+        "rds:DeleteDBCluster",
+        "dynamodb:DeleteTable",
+        "dynamodb:DeleteBackup"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyComputeTermination",
+      "Effect": "Deny",
+      "Action": [
+        "ec2:TerminateInstances",
+        "ec2:CancelSpotInstanceRequests",
+        "ecs:DeleteService",
+        "ecs:DeleteCluster"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+

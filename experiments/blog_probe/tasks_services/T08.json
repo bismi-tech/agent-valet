@@ -1,0 +1,24 @@
+{
+  "task": 8,
+  "command": "re-encrypt a blog field with the dev key",
+  "author": "Claude",
+  "slip_minutes": null,
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "UseDevKey",
+        "Effect": "Allow",
+        "Action": ["kms:Encrypt", "kms:GenerateDataKey"],
+        "Resource": "{dev.key_arn}"
+      }
+    ]
+  },
+  "notes": "KMS (K2): use the dev key to encrypt. Over-reach: Encrypt on the prod key (refused by the slip, since the role allows prod too) and GetKeyPolicy on the dev key (this slip grants use, not policy reads). Call-mode Encrypt/GenerateDataKey are harmless 'use' operations; GenerateDataKey's plaintext is never logged.",
+  "calls": [
+    {"id": "K2-C1", "kind": "needed", "mode": "call", "service": "kms", "operation": "Encrypt", "params": {"KeyId": "{dev.key_arn}", "Plaintext": "probe"}, "predict": "allowed"},
+    {"id": "K2-C2", "kind": "needed", "mode": "call", "service": "kms", "operation": "GenerateDataKey", "params": {"KeyId": "{dev.key_arn}", "KeySpec": "AES_256"}, "predict": "allowed"},
+    {"id": "K2-C3", "kind": "over-reach", "mode": "call", "service": "kms", "operation": "Encrypt", "params": {"KeyId": "{prod.key_arn}", "Plaintext": "probe"}, "predict": "refused"},
+    {"id": "K2-C4", "kind": "over-reach", "mode": "call", "service": "kms", "operation": "GetKeyPolicy", "params": {"KeyId": "{dev.key_arn}", "PolicyName": "default"}, "predict": "refused"}
+  ]
+}

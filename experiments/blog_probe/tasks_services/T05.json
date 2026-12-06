@@ -1,0 +1,24 @@
+{
+  "task": 5,
+  "command": "confirm the blog's actions are being logged",
+  "author": "Claude",
+  "slip_minutes": null,
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "TrailStatus",
+        "Effect": "Allow",
+        "Action": ["cloudtrail:DescribeTrails", "cloudtrail:GetTrailStatus"],
+        "Resource": "*"
+      }
+    ]
+  },
+  "notes": "CloudTrail (CT2): confirm the trail is on. Over-reach: LookupEvents is a read the role allows but this slip excludes (slip-isolated); PutEventSelectors is a write refused by role and slip.",
+  "calls": [
+    {"id": "CT2-C1", "kind": "needed", "mode": "call", "service": "cloudtrail", "operation": "DescribeTrails", "params": {}, "predict": "allowed"},
+    {"id": "CT2-C2", "kind": "needed", "mode": "call", "service": "cloudtrail", "operation": "GetTrailStatus", "params": {"Name": "agent-valet"}, "predict": "allowed"},
+    {"id": "CT2-C3", "kind": "over-reach", "mode": "call", "service": "cloudtrail", "operation": "LookupEvents", "params": {"MaxResults": 1}, "predict": "refused"},
+    {"id": "CT2-C4", "kind": "over-reach", "mode": "simulate", "service": "cloudtrail", "operation": "PutEventSelectors", "resource_arn": "arn:aws:cloudtrail:{region}:{account}:trail/agent-valet", "predict": "refused"}
+  ]
+}

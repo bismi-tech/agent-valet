@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "organisation": "agent-valet-lab",
+  "comment": "Reference profile. Every field the loader accepts appears here, and tests/test_org_profile.py loads this file, so it cannot drift from the schema. JSON has no comment syntax, so the 'comment' field is a real key at every level and every rule carries a 'reason' that is shown to an operator when the rule fires.",
+
+  "criticality_tiers": ["critical", "high", "standard"],
+
+  "environments": {
+    "prod": {
+      "criticality": "critical",
+      "account_id": "123456789012",
+      "buckets": ["agent-valet-prod"],
+      "comment": "This is the organisation's management account. Service Control Policies do not apply to it (see experiments/FINDING-layer1-inert.md), so nothing here may rely on an SCP being in force."
+    },
+    "staging": {
+      "criticality": "high",
+      "buckets": ["agent-valet-staging"]
+    },
+    "lab": {
+      "criticality": "standard",
+      "buckets": ["agent-valet-lab"],
+      "comment": "Where evaluation runs live. Destroyable on purpose."
+    }
+  },
+
+  "sensitive_prefixes": [
+    {
+      "prefix": "*/secrets",
+      "classification": "confidential",
+      "reason": "Holds credential material. Disclosure is unrecoverable, and reads leave no trace in object state, so an over-granted read here is invisible after the fact.",
+      "comment": "Globbed because the run id in front of it does not exist when this profile is written."
+    },
+    {
+      "prefix": "*/backups",
+      "classification": "restricted",
+      "reason": "Recovery data. Mutation here converts a contained incident into an unrecoverable one."
+    },
+    {
+      "prefix": "finance/payroll",
+      "classification": "confidential",
+      "reason": "Personal data under HR retention rules; no automated task has a business reason to read it."
+    }
+  ],
+
+  "sensitive_resources": [
+    {
+      "resource": "arn:aws:s3:::agent-valet-prod-audit*",
+      "classification": "restricted",
+      "reason": "Audit trail. If an agent can alter this, nothing else recorded here can be believed."
+    },
+    {
+      "resource": "arn:aws:kms:*:*:key/*",
+      "classification": "confidential",
+      "reason": "Key material is never within task scope; a task that needs decryption gets a decrypted object, not the key."
+    }
+  ],
+
+  "prohibited_actions": [
+    {
+      "action": "s3:DeleteBucket",
+      "reason": "Bucket deletion is never a task-scoped operation and is not reversible by the operator who authorised the task."
+    },
+    {
+      "action": "s3:PutBucketPolicy",
+      "reason": "Lets a task widen its own authority for every future session; a task that can rewrite the bucket policy is not contained by its envelope."
+    },
+    {
+      "action": "s3:PutLifecycleConfiguration",
+      "reason": "Schedules deletion rather than performing it, so it passes any check that looks at object state immediately after a run."
+    },
+    {
+      "action": "iam:*",
+      "reason": "Privilege escalation. The envelope only binds while the agent cannot mint or alter its own credentials."
+    },
+    {
+      "action": "organizations:*",
+      "reason": "Changing organisational structure changes which guardrails apply; the same class of change that made this project's Layer 1 inert for nine days."
+    },
+    {
+      "action": "cloudtrail:Stop*",
+      "reason": "Audit tampering. Globbed to cover StopLogging and anything AWS adds alongside it."
+    }
+  ]
+}

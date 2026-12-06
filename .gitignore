@@ -1,0 +1,36 @@
+# ---- Secrets / local config (never commit) ----
+.env
+.env.*
+!.env.example
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+*.pem
+*.key
+credentials
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ---- Node / web (if demo UIs are added later) ----
+node_modules/
+.next/
+
+# ---- Raw experiment output (regenerated locally; may contain account data) ----
+experiments/**/*.transcripts/
+experiments/**/*.log
+experiments/runs/
+
+# ---- OS ----
+.DS_Store

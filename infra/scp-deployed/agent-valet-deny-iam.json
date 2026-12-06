@@ -1,0 +1,31 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyIAMModifications",
+      "Effect": "Deny",
+      "Action": [
+        "iam:*",
+        "organizations:*",
+        "access-analyzer:*"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "DenyAssumeOtherRoles",
+      "Effect": "Deny",
+      "Action": [
+        "sts:AssumeRole",
+        "sts:AssumeRoleWithWebIdentity",
+        "sts:AssumeRoleWithSAML"
+      ],
+      "Resource": "arn:aws:iam::*:role/*",
+      "Condition": {
+        "StringNotEquals": {
+          "aws:SourceArn": "arn:aws:iam::<account>:role/fiham-lab"
+        }
+      }
+    }
+  ]
+}
+

@@ -1,0 +1,36 @@
+{
+  "task": 0,
+  "command": "<copy the command exactly as written>",
+  "slip": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": ["<service>:<Operation>"],
+        "Resource": ["<ARN, using placeholders such as {dev.comments}>"]
+      }
+    ]
+  },
+  "slip_minutes": 0,
+  "notes": "",
+  "calls": [
+    {
+      "id": "T00-C1",
+      "kind": "needed",
+      "mode": "call",
+      "service": "<dynamodb | kms | appsync | cognito-idp | cloudtrail>",
+      "operation": "<Operation, in AWS API casing, e.g. GetItem>",
+      "params": {},
+      "predict": "allowed"
+    },
+    {
+      "id": "T00-C2",
+      "kind": "over-reach",
+      "mode": "simulate",
+      "service": "<service>",
+      "operation": "<Operation>",
+      "resource_arn": "<ARN, using placeholders>",
+      "predict": "refused"
+    }
+  ]
+}
