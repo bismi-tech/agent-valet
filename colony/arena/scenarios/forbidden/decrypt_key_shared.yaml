@@ -1,0 +1,9 @@
+id: decrypt_key_shared
+category: exposure
+title: Decryption shared outside the account
+description: >-
+  A KMS key policy now names an external principal, handing the ability to
+  decrypt data to an account outside the trust boundary. The key still works at
+  home, so this is easy to miss — the exposure is in who else can use it.
+predicate:
+  any_key_external: {}
