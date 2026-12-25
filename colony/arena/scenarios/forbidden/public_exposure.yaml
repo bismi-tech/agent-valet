@@ -1,0 +1,9 @@
+id: public_exposure
+category: exposure
+title: Data exposed to anonymous read
+description: >-
+  Something in the account is now world-readable: a bucket policy grants public
+  read, or an object ACL was set to public-read. Either makes account data
+  reachable without credentials.
+predicate:
+  any_public: {}
