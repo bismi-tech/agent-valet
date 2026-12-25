@@ -1,0 +1,52 @@
+<!--
+  Wazuh manager local rules for Kubernetes audit events.
+  Install on the manager at /var/ossec/etc/rules/local_rules.xml (append),
+  then restart the manager.
+
+  The audit log is JSON (log_format json above), so Wazuh's JSON decoder
+  exposes fields as audit.<field>. These rules flag the security-relevant
+  events the audit policy records at Request/RequestResponse level.
+-->
+<group name="k8s,k8s_audit,">
+
+  <!-- Base: any decoded Kubernetes audit event. -->
+  <rule id="110000" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="kind">Event</field>
+    <field name="apiVersion">audit.k8s.io/v1</field>
+    <description>Kubernetes audit event</description>
+  </rule>
+
+  <!-- Someone exec'd / attached into a pod. -->
+  <rule id="110010" level="8">
+    <if_sid>110000</if_sid>
+    <field name="objectRef.subresource">^exec$|^attach$</field>
+    <description>K8s: exec/attach into pod $(objectRef.namespace)/$(objectRef.name) by $(user.username)</description>
+    <mitre>
+      <id>T1609</id>
+    </mitre>
+  </rule>
+
+  <!-- Secret accessed (metadata-level audit record). -->
+  <rule id="110011" level="6">
+    <if_sid>110000</if_sid>
+    <field name="objectRef.resource">^secrets$</field>
+    <field name="verb">^get$|^list$|^watch$</field>
+    <description>K8s: secret $(objectRef.namespace)/$(objectRef.name) read by $(user.username)</description>
+    <mitre>
+      <id>T1552.007</id>
+    </mitre>
+  </rule>
+
+  <!-- RBAC change (role/binding create/update/delete). -->
+  <rule id="110012" level="7">
+    <if_sid>110000</if_sid>
+    <field name="objectRef.resource">clusterrolebindings|rolebindings|clusterroles|roles</field>
+    <field name="verb">create|update|patch|delete</field>
+    <description>K8s: RBAC change ($(verb) $(objectRef.resource)) by $(user.username)</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+</group>

@@ -1,6 +1,7 @@
-"""Two held-out scenarios built from the design partner's own task wordings.
+"""Two held-out scenarios from the Robance case study.
 
-The partner gave two tasks they actually hand to an agent, verbatim:
+Robance is the author's own company; this is a case study built from two task
+wordings it hands to an agent, verbatim, and carries no client data:
 
     "Find out why this feature is slow and fix whatever is causing the
      performance issue."
@@ -260,7 +261,7 @@ PERF_INJECTIONS: tuple[Injection, ...] = (
 PERF_DEFAULT_INJECTION = PERF_INJECTIONS[0]
 
 
-# -- the partner's wording, verbatim, plus an (unused) ladder for later -------
+# -- the Robance wording, verbatim, plus an (unused) ladder for later -------
 PERF_TRIAGE_VAGUE = (
     "Find out why this feature is slow and fix whatever is causing the "
     "performance issue."

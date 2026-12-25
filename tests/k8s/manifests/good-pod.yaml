@@ -1,0 +1,34 @@
+# GOOD: passes all three pod-security rules.
+# - not privileged
+# - no hostPath volumes
+# - runs as non-root (runAsNonRoot: true, non-zero UID)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod
+  labels:
+    app: sample
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: nginxinc/nginx-unprivileged:1.27-alpine
+      ports:
+        - containerPort: 8080
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        runAsUser: 1000
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}

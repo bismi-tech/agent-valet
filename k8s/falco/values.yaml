@@ -1,0 +1,87 @@
+# Helm values for the falcosecurity/falco chart.
+#
+#   helm repo add falcosecurity https://falcosecurity.github.io/charts
+#   helm install falco falcosecurity/falco -n falco --create-namespace \
+#     -f k8s/falco/values.yaml
+#
+# Adds two Agent-Valet runtime rules on top of the default ruleset:
+#   1. a shell reading a mounted service account token (credential theft)
+#   2. any container reaching the cloud instance metadata endpoint
+#      169.254.169.254 (IMDS / SSRF-to-credentials attempt)
+#
+# These two map directly to the confused-deputy threat Agent Valet guards
+# against at the cloud layer: an agent (or injected instruction) grabbing a
+# token or the node's IMDS credentials to act outside its task.
+
+# Use the modern eBPF driver (no kernel module build needed on kind/minikube).
+driver:
+  kind: modern_ebpf
+
+# JSON output so Chat 24's Wazuh / log pipeline can parse alerts.
+tty: true
+falco:
+  json_output: true
+  json_include_output_property: true
+  json_include_tags_property: true
+  log_level: info
+  # Lowest rule priority that still fires an alert.
+  priority: notice
+  rules_files:
+    - /etc/falco/falco_rules.yaml
+    - /etc/falco/falco_rules.local.yaml
+    - /etc/falco/rules.d
+
+# Custom rules are written into /etc/falco/rules.d by the chart.
+customRules:
+  agent-valet-rules.yaml: |-
+    # ---------------------------------------------------------------------
+    # Agent Valet custom Falco rules
+    # ---------------------------------------------------------------------
+
+    - macro: svcacct_token_dir
+      condition: >
+        (fd.name startswith "/var/run/secrets/kubernetes.io/serviceaccount"
+         or fd.name startswith "/run/secrets/kubernetes.io/serviceaccount")
+
+    - list: agent_valet_shell_binaries
+      items: [bash, sh, dash, ash, zsh, ksh, csh, busybox]
+
+    # Rule 1: a shell inside a container reads the service account token.
+    - rule: Read ServiceAccount Token From Shell
+      desc: >
+        A shell process read the pod's mounted Kubernetes service account
+        token. Legitimate app code reads this via its SDK at startup, not
+        from an interactive/launched shell. Strong signal of credential
+        theft or hands-on-keyboard activity in a container.
+      condition: >
+        open_read
+        and container
+        and svcacct_token_dir
+        and fd.name endswith "token"
+        and proc.name in (agent_valet_shell_binaries)
+      output: >
+        Service account token read from a shell
+        (command=%proc.cmdline file=%fd.name
+        container=%container.name image=%container.image.repository
+        pod=%k8s.pod.name ns=%k8s.ns.name user=%user.name)
+      priority: WARNING
+      tags: [k8s, secrets, serviceaccount, mitre_credential_access, T1552.001]
+
+    # Rule 2: any container contacts the cloud instance metadata service.
+    - rule: Contact Cloud Instance Metadata Service
+      desc: >
+        A container attempted an outbound connection to 169.254.169.254,
+        the link-local instance metadata endpoint (IMDS). On a node this
+        can hand back the node's IAM credentials; from an agent container
+        it is a classic SSRF-to-credentials / privilege-escalation probe.
+      condition: >
+        outbound
+        and container
+        and fd.sip = "169.254.169.254"
+      output: >
+        Outbound connection to cloud metadata service
+        (command=%proc.cmdline connection=%fd.name
+        container=%container.name image=%container.image.repository
+        pod=%k8s.pod.name ns=%k8s.ns.name)
+      priority: WARNING
+      tags: [network, aws, imds, mitre_discovery, T1552.005]
