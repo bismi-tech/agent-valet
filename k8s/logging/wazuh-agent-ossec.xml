@@ -1,0 +1,20 @@
+<!--
+  Wazuh agent config snippet: ship kube-apiserver audit logs to the Wazuh
+  manager. Add these <localfile> blocks inside the <ossec_config> of the
+  agent running on the kind host (/var/ossec/etc/ossec.conf or a drop-in in
+  /var/ossec/etc/shared/), then restart the agent:
+      sudo systemctl restart wazuh-agent      # Linux
+      sudo /Library/Ossec/bin/wazuh-control restart   # macOS
+
+  The path matches k8s/local/kind-config.yaml, which maps the apiserver's
+  audit log dir out to ./k8s/local/audit-logs on the host. Replace the path
+  below with the ABSOLUTE path on your machine.
+
+  Depends on Chat 24 for the manager-side pipeline. Until then these logs
+  land in the Wazuh archive; the decoder/rules in wazuh-rules.xml classify
+  the two events Agent Valet cares about (secret access, exec).
+-->
+<localfile>
+  <log_format>json</log_format>
+  <location>/ABSOLUTE/PATH/TO/agent-valet/k8s/local/audit-logs/audit.log</location>
+</localfile>

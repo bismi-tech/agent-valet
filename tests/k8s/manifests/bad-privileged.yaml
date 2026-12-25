@@ -1,0 +1,16 @@
+# BAD: privileged container. Also runs as root (no runAsNonRoot), so it is
+# rejected by BOTH Kyverno (privileged) and Gatekeeper (root) -> acceptance
+# check 1 ("privileged pod rejected by Kyverno and by Gatekeeper").
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-privileged
+  labels:
+    app: sample
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3600"]
+      securityContext:
+        privileged: true

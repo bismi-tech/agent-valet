@@ -1,0 +1,67 @@
+# kube-apiserver audit policy.
+#
+# Goal: capture the security-relevant events Agent Valet cares about
+# (authn/authz decisions, secret access, pod exec/attach, RBAC changes)
+# at a useful level, while keeping noise (reads of common, low-risk objects)
+# down so the Wazuh pipeline stays legible.
+#
+# Levels: None < Metadata < Request < RequestResponse.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+# Don't generate audit events for the "RequestReceived" stage.
+omitStages:
+  - RequestReceived
+rules:
+  # --- Drop the noisiest low-risk read traffic -----------------------------
+  - level: None
+    users: ["system:kube-proxy"]
+    verbs: ["watch"]
+    resources:
+      - group: ""
+        resources: ["endpoints", "services", "services/status"]
+  - level: None
+    userGroups: ["system:nodes"]
+    verbs: ["get"]
+  - level: None
+    nonResourceURLs:
+      - /healthz*
+      - /livez*
+      - /readyz*
+      - /version
+      - /metrics
+
+  # --- High value: secrets & configmaps ------------------------------------
+  # Metadata only (never log secret contents into the audit trail).
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+
+  # --- High value: exec / attach / portforward into pods -------------------
+  - level: RequestResponse
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+
+  # --- High value: RBAC and admission policy changes -----------------------
+  - level: RequestResponse
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+      - group: "kyverno.io"
+        resources: ["clusterpolicies", "policies"]
+      - group: "constraints.gatekeeper.sh"
+      - group: "templates.gatekeeper.sh"
+
+  # --- Workload mutations (so a privileged-pod attempt is on record) -------
+  - level: Request
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: ""
+        resources: ["pods"]
+      - group: "apps"
+        resources: ["deployments", "daemonsets", "statefulsets", "replicasets"]
+
+  # --- Everything else at Metadata -----------------------------------------
+  - level: Metadata
