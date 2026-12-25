@@ -1,0 +1,20 @@
+# Gatekeeper Constraint that activates the ConstraintTemplate above.
+#
+# enforcementAction: deny => the API server rejects violating Pods.
+# Use "dryrun" or "warn" first to see what would be blocked.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowHostPathRoot
+metadata:
+  name: disallow-hostpath-root
+spec:
+  enforcementAction: deny
+  match:
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+    # Leave kube-system et al. to the platform; apply to workloads only.
+    excludedNamespaces:
+      - kube-system
+      - kube-node-lease
+      - kube-public
+      - gatekeeper-system

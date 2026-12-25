@@ -1,0 +1,76 @@
+# OPA Gatekeeper ConstraintTemplate (Rego).
+#
+# Encodes two of the three pod-security rules: "no hostPath volumes" and
+# "no running as root". Kyverno (../kyverno/disallow-privileged.yaml) owns
+# the "not privileged" rule. A privileged pod in this repo's sample set
+# also runs as root, so it is rejected by BOTH engines (acceptance check 1).
+#
+# Rego notes:
+#   - input.review.object is the Pod under admission (Gatekeeper shape).
+#   - "root" is flagged when neither the pod nor the container sets
+#     runAsNonRoot: true, OR when runAsUser is explicitly 0.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowhostpathroot
+  annotations:
+    description: >-
+      Disallow hostPath volumes and containers that may run as UID 0.
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowHostPathRoot
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowhostpathroot
+
+        # --- Rule: no hostPath volumes -------------------------------------
+        violation[{"msg": msg}] {
+          volume := input.review.object.spec.volumes[_]
+          volume.hostPath
+          msg := sprintf("hostPath volumes are not allowed: volume %q uses hostPath %q", [volume.name, volume.hostPath.path])
+        }
+
+        # --- Rule: no running as root --------------------------------------
+        # Gather pod- and container-level security contexts.
+        pod_sc := input.review.object.spec.securityContext
+
+        all_containers[c] {
+          c := input.review.object.spec.containers[_]
+        }
+        all_containers[c] {
+          c := input.review.object.spec.initContainers[_]
+        }
+
+        # runAsNonRoot must be true at the pod level or on the container.
+        runs_as_nonroot(c) {
+          c.securityContext.runAsNonRoot == true
+        }
+        runs_as_nonroot(c) {
+          pod_sc.runAsNonRoot == true
+          not c.securityContext.runAsNonRoot == false
+        }
+
+        # Explicit UID 0 is always a violation.
+        explicit_root(c) {
+          c.securityContext.runAsUser == 0
+        }
+        explicit_root(c) {
+          not c.securityContext.runAsUser
+          pod_sc.runAsUser == 0
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          explicit_root(c)
+          msg := sprintf("container %q must not run as UID 0 (runAsUser: 0)", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          not runs_as_nonroot(c)
+          not explicit_root(c)
+          msg := sprintf("container %q must set runAsNonRoot: true (pod- or container-level)", [c.name])
+        }

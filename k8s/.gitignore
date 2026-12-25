@@ -1,0 +1,3 @@
+# Generated at runtime on a live cluster -- never commit these.
+local/audit-logs/
+scans/out/
