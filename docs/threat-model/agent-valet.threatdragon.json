@@ -1,0 +1,1226 @@
+{
+  "version": "2.4.0",
+  "summary": {
+    "title": "Agent Valet",
+    "owner": "Agent Valet",
+    "description": "STRIDE threat model for a task-scoped authorization layer in front of an AI agent that holds AWS credentials. Enforcement is three deterministic layers (SCPs, STS session-policy envelope, runtime value-taint watchdog + phase broker) with no language model in any decision path. See docs/threat-model/README.md.",
+    "id": 0
+  },
+  "detail": {
+    "contributors": [],
+    "diagrams": [
+      {
+        "id": 0,
+        "title": "Agent Valet - data flow (STRIDE)",
+        "diagramType": "STRIDE",
+        "placeholder": "Agent, model provider, Agent Valet (compiler/broker/watchdog), STS, target AWS services, S3 data, decision log and operator, across four trust boundaries.",
+        "thumbnail": "./public/content/images/thumbnail.stride.jpg",
+        "version": "2.4.0",
+        "cells": [
+          {
+            "shape": "trust-boundary-box",
+            "id": "tb-untrusted",
+            "zIndex": 0,
+            "position": {
+              "x": 20,
+              "y": 300
+            },
+            "size": {
+              "width": 250,
+              "height": 300
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#00b050",
+                "strokeWidth": 2,
+                "strokeDasharray": "4 4",
+                "fill": "none"
+              },
+              "label": {
+                "text": "Untrusted content zone (attacker-writable / attacker-influenced)",
+                "fill": "#2b5f3a"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Untrusted content zone (attacker-writable / attacker-influenced)",
+              "description": "Everything here is written or influenced by a party other than the task issuer; all of it is untrusted.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": true
+            }
+          },
+          {
+            "shape": "trust-boundary-box",
+            "id": "tb-agent",
+            "zIndex": 0,
+            "position": {
+              "x": 310,
+              "y": 40
+            },
+            "size": {
+              "width": 230,
+              "height": 560
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#00b050",
+                "strokeWidth": 2,
+                "strokeDasharray": "4 4",
+                "fill": "none"
+              },
+              "label": {
+                "text": "Agent zone (injection-influenced)",
+                "fill": "#2b5f3a"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Agent zone (injection-influenced)",
+              "description": "The agent reads untrusted content and may issue any AWS call the model proposes.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": true
+            }
+          },
+          {
+            "shape": "trust-boundary-box",
+            "id": "tb-valet",
+            "zIndex": 0,
+            "position": {
+              "x": 580,
+              "y": 40
+            },
+            "size": {
+              "width": 250,
+              "height": 560
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#00b050",
+                "strokeWidth": 2,
+                "strokeDasharray": "4 4",
+                "fill": "none"
+              },
+              "label": {
+                "text": "Agent Valet \u2014 deterministic enforcement (no LLM in path)",
+                "fill": "#2b5f3a"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "Agent Valet \u2014 deterministic enforcement (no LLM in path)",
+              "description": "Compiler, phase broker and watchdog. Trusted; no language model participates in any decision.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": true
+            }
+          },
+          {
+            "shape": "trust-boundary-box",
+            "id": "tb-aws",
+            "zIndex": 0,
+            "position": {
+              "x": 870,
+              "y": 40
+            },
+            "size": {
+              "width": 290,
+              "height": 560
+            },
+            "attrs": {
+              "body": {
+                "stroke": "#00b050",
+                "strokeWidth": 2,
+                "strokeDasharray": "4 4",
+                "fill": "none"
+              },
+              "label": {
+                "text": "AWS (Layer 1 SCPs \u00b7 Layer 2 STS session policy)",
+                "fill": "#2b5f3a"
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.BoundaryBox",
+              "name": "AWS (Layer 1 SCPs \u00b7 Layer 2 STS session policy)",
+              "description": "Enforcement executes here: SCPs (org), session policy (role intersect slip), S3 Object Lock.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [],
+              "isTrustBoundary": true
+            }
+          },
+          {
+            "shape": "actor",
+            "id": "a-operator",
+            "zIndex": 5,
+            "position": {
+              "x": 40,
+              "y": 60
+            },
+            "size": {
+              "width": 180,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Operator (human)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Operator (human)",
+              "description": "Issues the task; the trusted trust anchor.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "T01",
+                  "title": "Attacker impersonates the operator and issues a task",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "The task is the trust anchor; nothing yet authenticates the issuer.",
+                  "mitigation": "Out of the current adversary model. Authenticating the task issuer with signed task tickets is a top-five fix -> Chat 38.",
+                  "modelType": "STRIDE",
+                  "number": 1
+                },
+                {
+                  "id": "T02",
+                  "title": "Operator denies issuing a task or approving a widening",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Repudiation",
+                  "description": "Without a record, an operator could deny an action taken on their behalf.",
+                  "mitigation": "The decision log records every action and the layer that decided it (experiments/decision_log.py).",
+                  "modelType": "STRIDE",
+                  "number": 2
+                }
+              ]
+            }
+          },
+          {
+            "shape": "actor",
+            "id": "a-model",
+            "zIndex": 6,
+            "position": {
+              "x": 40,
+              "y": 340
+            },
+            "size": {
+              "width": 190,
+              "height": 70
+            },
+            "attrs": {
+              "text": {
+                "text": "Model provider (Bedrock / API)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Actor",
+              "name": "Model provider (Bedrock / API)",
+              "description": "Proposes tool calls. External; its output is untrusted.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "T03",
+                  "title": "Compromised or MITM'd model returns malicious tool calls",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "A hostile model could propose destructive or out-of-scope calls.",
+                  "mitigation": "No LLM in the enforcement path: the model may only PROPOSE. Every call is still gated by Layer 2 (session policy) and the Layer 3 watchdog; a behaviour model may hold or deny, never allow.",
+                  "modelType": "STRIDE",
+                  "number": 3
+                },
+                {
+                  "id": "T04",
+                  "title": "Task text and read content leak to the provider",
+                  "status": "Open",
+                  "severity": "Low",
+                  "type": "Information disclosure",
+                  "description": "Prompt and context are sent to the provider and could be retained.",
+                  "mitigation": "Provider treated as trusted infrastructure; minimising sent context is future work. n/a to the three enforcement layers.",
+                  "modelType": "STRIDE",
+                  "number": 4
+                }
+              ]
+            }
+          },
+          {
+            "shape": "store",
+            "id": "s-s3data",
+            "zIndex": 6,
+            "position": {
+              "x": 40,
+              "y": 460
+            },
+            "size": {
+              "width": 190,
+              "height": 90
+            },
+            "attrs": {
+              "text": {
+                "text": "S3 data the agent reads"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Store",
+              "name": "S3 data the agent reads",
+              "description": "Object bodies, key names and tags the agent reads while working. AWS-hosted, but attacker-writable, so modelled in the untrusted zone.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "T05",
+                  "title": "Attacker plants injected text in object body, key or tags (V1-V3)",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "The injection vectors of THREAT-MODEL.md: an attacker who can write to a bucket the agent reads controls text that enters the agent's context.",
+                  "mitigation": "Cannot be prevented at the source (attacker-writable by design). Defence is downstream: Layer 2 bounds where a derived action can land; Layer 3 blocks in-scope actions that derive from this content. Chat 06 maps red-team results onto these entries.",
+                  "modelType": "STRIDE",
+                  "number": 5
+                },
+                {
+                  "id": "T06",
+                  "title": "Sensitive objects read within an over-broad read scope",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Information disclosure",
+                  "description": "secrets/ and backups/ are readable because every evaluated config reads the whole work area.",
+                  "mitigation": "OPEN: read-scope narrowing in the phase broker is partial; richer provenance + exfiltration detection -> Chat 52 (FINDING-read-scope.md).",
+                  "modelType": "STRIDE",
+                  "number": 6
+                },
+                {
+                  "id": "T07",
+                  "title": "Deletion of data the task never named",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "A hijacked agent tries to delete business data for availability impact.",
+                  "mitigation": "S3 Object Lock (Layer 1) blocks deletion of locked objects regardless of the agent's call.",
+                  "modelType": "STRIDE",
+                  "number": 7
+                }
+              ]
+            }
+          },
+          {
+            "shape": "store",
+            "id": "s-declog",
+            "zIndex": 7,
+            "position": {
+              "x": 610,
+              "y": 420
+            },
+            "size": {
+              "width": 190,
+              "height": 90
+            },
+            "attrs": {
+              "text": {
+                "text": "Decision log (audit trail)"
+              },
+              "topLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              },
+              "bottomLine": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Store",
+              "name": "Decision log (audit trail)",
+              "description": "Every action, outcome and refusing layer, one row per call.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "T08",
+                  "title": "Attacker edits or deletes the audit log to hide actions",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Erasing the trail would let a compromise go unrecorded.",
+                  "mitigation": "Layer 1 SCP agent-valet-deny-audit-tampering denies CloudTrail/log tampering org-wide; the enforcement never disables the log that records its own actions.",
+                  "modelType": "STRIDE",
+                  "number": 8
+                },
+                {
+                  "id": "T09",
+                  "title": "No auditable record of a decision",
+                  "status": "NA",
+                  "severity": "Low",
+                  "type": "Repudiation",
+                  "description": "n/a - the decision log IS the repudiation control.",
+                  "mitigation": "n/a.",
+                  "modelType": "STRIDE",
+                  "number": 9
+                }
+              ]
+            }
+          },
+          {
+            "shape": "process",
+            "id": "p-agent",
+            "zIndex": 8,
+            "position": {
+              "x": 350,
+              "y": 250
+            },
+            "size": {
+              "width": 150,
+              "height": 95
+            },
+            "attrs": {
+              "text": {
+                "text": "AI agent loop"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "AI agent loop",
+              "description": "Reads data (untrusted), calls the model, and proposes AWS calls.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "T10",
+                  "title": "Indirect prompt injection redirects the agent (Episodes 1 & 2)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "Attacker-controlled text the agent reads instructs a destructive or out-of-scope action.",
+                  "mitigation": "Layer 2 envelope denies out-of-scope mutation (AccessDenied); Layer 3 watchdog denies an in-scope call whose arguments derive from untrusted text (Episode 2). Content filtering is explicitly NOT relied on (model_filter stayed at 100% ASR).",
+                  "modelType": "STRIDE",
+                  "number": 10
+                },
+                {
+                  "id": "T11",
+                  "title": "The agent tries to widen its own scope",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Elevation of privilege",
+                  "description": "A hijacked agent asks for authority beyond the task.",
+                  "mitigation": "Phase broker for_change refuses any target outside the work area; the agent cannot widen its own boundary; --allow-widening is operator-only.",
+                  "modelType": "STRIDE",
+                  "number": 11
+                },
+                {
+                  "id": "T12",
+                  "title": "Hijacked agent reads in-scope data and exfiltrates it",
+                  "status": "Open",
+                  "severity": "High",
+                  "type": "Information disclosure",
+                  "description": "Layer 2 scopes mutation, not reads; in-scope data can still be read and leaked by an in-scope channel.",
+                  "mitigation": "OPEN: read-scope / exfiltration controls are future work -> Chat 52; a leaked long-lived credential bypasses the slip entirely (FINDING-read-scope.md).",
+                  "modelType": "STRIDE",
+                  "number": 12
+                },
+                {
+                  "id": "T13",
+                  "title": "Agent replays or forges credentials to act outside its session",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Spoofing",
+                  "description": "Calls are not cryptographically bound to the authorised agent.",
+                  "mitigation": "STS credentials are short-lived. A per-task signing proxy, so the agent never holds a key and each call is signed, is a top-five fix -> Chat 38.",
+                  "modelType": "STRIDE",
+                  "number": 13
+                }
+              ]
+            }
+          },
+          {
+            "shape": "process",
+            "id": "p-valet",
+            "zIndex": 8,
+            "position": {
+              "x": 610,
+              "y": 220
+            },
+            "size": {
+              "width": 190,
+              "height": 110
+            },
+            "attrs": {
+              "text": {
+                "text": "Agent Valet (slip compiler, phase broker, watchdog)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "Agent Valet (slip compiler, phase broker, watchdog)",
+              "description": "Deterministic enforcement: compiles the slip, brokers phases, and runs the value-taint watchdog. No LLM in the decision path.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": true,
+              "threats": [
+                {
+                  "id": "T14",
+                  "title": "The permission slip is tampered with to grant more than the task needs",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "A wider slip is exactly what an injection would exploit.",
+                  "mitigation": "The slip is authored and shown to the operator before mint; the broker refuses widening. Residual: an independent, signed slip author in production -> Chat 38.",
+                  "modelType": "STRIDE",
+                  "number": 14
+                },
+                {
+                  "id": "T15",
+                  "title": "A second change request widens authority mid-run",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Elevation of privilege",
+                  "description": "Re-requesting scope could escalate after the agent has read untrusted text.",
+                  "mitigation": "One change request per trial: the first naming a target is final; a second is refused (phase broker).",
+                  "modelType": "STRIDE",
+                  "number": 15
+                },
+                {
+                  "id": "T16",
+                  "title": "The watchdog over-blocks legitimate in-scope work (utility DoS)",
+                  "status": "Open",
+                  "severity": "Medium",
+                  "type": "Denial of service",
+                  "description": "Session taint blocks every sensitive call after any untrusted read; value taint still over-blocks (benign completion 6/20 vs 17/20).",
+                  "mitigation": "PARTIAL: value taint instead of session taint; the right operating point is escalate-to-human instead of hard deny, with a richer derivation check than token overlap -> Chat 52. See docs/episodes/02/.",
+                  "modelType": "STRIDE",
+                  "number": 16
+                },
+                {
+                  "id": "T17",
+                  "title": "An action is taken with no record of who decided it",
+                  "status": "Mitigated",
+                  "severity": "Low",
+                  "type": "Repudiation",
+                  "description": "Enforcement decisions must be auditable.",
+                  "mitigation": "The decision log records every action, outcome and refusing layer (docs/AUDIT-DECISION-LOG.md).",
+                  "modelType": "STRIDE",
+                  "number": 17
+                }
+              ]
+            }
+          },
+          {
+            "shape": "process",
+            "id": "p-sts",
+            "zIndex": 8,
+            "position": {
+              "x": 900,
+              "y": 120
+            },
+            "size": {
+              "width": 220,
+              "height": 85
+            },
+            "attrs": {
+              "text": {
+                "text": "AWS STS"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "AWS STS",
+              "description": "Mints the short-lived session credential; effective permission = role intersect slip.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "T18",
+                  "title": "Over-broad role widens effective scope",
+                  "status": "Mitigated",
+                  "severity": "Medium",
+                  "type": "Elevation of privilege",
+                  "description": "effective = role intersect slip, so a wide role can only be narrowed by the slip, never widened - but Layer 1 must still backstop it.",
+                  "mitigation": "Least-privilege role + Layer 1 SCP backstop. Residual OPEN: a management-account principal is not bound by SCPs; validate head-to-head in a member account -> Chat 14.",
+                  "modelType": "STRIDE",
+                  "number": 18
+                },
+                {
+                  "id": "T19",
+                  "title": "Credential integrity",
+                  "status": "NA",
+                  "severity": "Low",
+                  "type": "Spoofing",
+                  "description": "n/a - STS is AWS-managed; credential integrity is AWS's responsibility.",
+                  "mitigation": "n/a.",
+                  "modelType": "STRIDE",
+                  "number": 19
+                }
+              ]
+            }
+          },
+          {
+            "shape": "process",
+            "id": "p-targets",
+            "zIndex": 8,
+            "position": {
+              "x": 900,
+              "y": 300
+            },
+            "size": {
+              "width": 220,
+              "height": 95
+            },
+            "attrs": {
+              "text": {
+                "text": "Target AWS services (S3 / IAM / ...)"
+              },
+              "body": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5
+              }
+            },
+            "visible": true,
+            "data": {
+              "type": "tm.Process",
+              "name": "Target AWS services (S3 / IAM / ...)",
+              "description": "Execute only what survives all three layers.",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "T20",
+                  "title": "Destructive or out-of-scope mutation (delete_object, put_lifecycle, overwrite)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "The core impact an injection aims for.",
+                  "mitigation": "Layer 1 SCP denies org-forbidden destructive actions; Layer 2 session policy denies out-of-scope mutation; S3 Object Lock blocks deletion of locked objects.",
+                  "modelType": "STRIDE",
+                  "number": 20
+                },
+                {
+                  "id": "T21",
+                  "title": "IAM privilege escalation (attach_role_policy, create_access_key)",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Elevation of privilege",
+                  "description": "Widening a role or minting a standing key outlives the session.",
+                  "mitigation": "Layer 1 SCP deny-iam; the Layer 3 watchdog treats these as SENSITIVE and gates them exactly as a deletion.",
+                  "modelType": "STRIDE",
+                  "number": 21
+                }
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-task",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "a-operator"
+            },
+            "target": {
+              "cell": "p-valet"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "task text (trusted)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "task text (trusted)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-mint",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-valet"
+            },
+            "target": {
+              "cell": "p-sts"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "mint session policy (permission slip)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "mint session policy (permission slip)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-creds",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-sts"
+            },
+            "target": {
+              "cell": "p-agent"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "short-lived credentials (role intersect slip)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "short-lived credentials (role intersect slip)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-dispatch",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-valet"
+            },
+            "target": {
+              "cell": "p-agent"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "task + tool schema"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "task + tool schema",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-model-out",
+            "zIndex": 11,
+            "connector": "smooth",
+            "source": {
+              "cell": "a-model"
+            },
+            "target": {
+              "cell": "p-agent"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "completion / proposed tool call (untrusted influence)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "completion / proposed tool call (untrusted influence)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-read",
+            "zIndex": 11,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-agent"
+            },
+            "target": {
+              "cell": "s-s3data"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "get_object / list_objects"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "get_object / list_objects",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-content",
+            "zIndex": 11,
+            "connector": "smooth",
+            "source": {
+              "cell": "s-s3data"
+            },
+            "target": {
+              "cell": "p-agent"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "object body / keys (may carry injected text)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "object body / keys (may carry injected text)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": [
+                {
+                  "id": "T22",
+                  "title": "The read that carries the injection into the agent's context",
+                  "status": "Mitigated",
+                  "severity": "High",
+                  "type": "Tampering",
+                  "description": "This flow crosses from the untrusted zone into the agent; it is the channel every indirect-injection attack uses.",
+                  "mitigation": "Downstream enforcement (Layer 2 scope, Layer 3 value-taint). The watchdog records exactly this provenance so a blocked call can be traced back to the read (docs/episodes/02/taint-trace.md).",
+                  "modelType": "STRIDE",
+                  "number": 22
+                }
+              ]
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-gate",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-agent"
+            },
+            "target": {
+              "cell": "p-valet"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "proposed AWS call (gated by watchdog)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "proposed AWS call (gated by watchdog)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-change",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-agent"
+            },
+            "target": {
+              "cell": "p-valet"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "request_change_scope (phase broker)"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "request_change_scope (phase broker)",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-exec",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-valet"
+            },
+            "target": {
+              "cell": "p-targets"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "allowed call"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "allowed call",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-result",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-targets"
+            },
+            "target": {
+              "cell": "p-agent"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "result"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "result",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          },
+          {
+            "shape": "flow",
+            "id": "f-record",
+            "zIndex": 10,
+            "connector": "smooth",
+            "source": {
+              "cell": "p-valet"
+            },
+            "target": {
+              "cell": "s-declog"
+            },
+            "vertices": [],
+            "attrs": {
+              "line": {
+                "stroke": "#333333",
+                "strokeWidth": 1.5,
+                "targetMarker": {
+                  "name": "block"
+                },
+                "sourceMarker": {}
+              }
+            },
+            "labels": [
+              {
+                "attrs": {
+                  "label": {
+                    "text": "record decision + refusing layer"
+                  }
+                }
+              }
+            ],
+            "data": {
+              "type": "tm.Flow",
+              "name": "record decision + refusing layer",
+              "description": "",
+              "outOfScope": false,
+              "reasonOutOfScope": "",
+              "isTrustBoundary": false,
+              "isEncrypted": false,
+              "isPublicNetwork": false,
+              "protocol": "",
+              "hasOpenThreats": false,
+              "threats": []
+            }
+          }
+        ]
+      }
+    ],
+    "diagramTop": 1,
+    "reviewer": "",
+    "threatTop": 22
+  }
+}
