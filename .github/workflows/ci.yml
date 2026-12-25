@@ -38,3 +38,29 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - run: pytest -q
+
+  # The adversarial colony's self-check (Chat 58): a tiny, fixed-seed, offline
+  # end-to-end run of the whole pipeline (attacker evolution -> archive -> shrink
+  # -> gap report, plus the defender policy colony). It goes red if a planted gap
+  # stops being rediscovered or the policy colony stops narrowing — catching a
+  # regression in the colony, or in Agent Valet's rules under it, on every push.
+  # Seconds to run; no GPU, no network, no cloud. Same Python/tooling as `test`.
+  colony-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      # The self-contained guard: runs the round and exits non-zero on any miss.
+      # Capped at two minutes — the round itself takes a second or two.
+      - name: Run the colony smoke round
+        timeout-minutes: 2
+        run: python -m colony.smoke
+      # The same round as pytest assertions, for per-check granularity on failure.
+      - name: Assert planted gaps are still rediscovered
+        timeout-minutes: 2
+        run: pytest -q tests/colony/test_smoke_gaps.py
