@@ -1,0 +1,50 @@
+# Kyverno ClusterPolicy: block privileged pods.
+#
+# Live admission-control half of the pod-security baseline. Gatekeeper
+# (see ../gatekeeper/) owns "no hostPath" and "no root"; Kyverno owns
+# "not privileged". Together they cover the same three rules that the
+# offline conftest policy (tests/k8s/policy/pod-security.rego) and the
+# reference evaluator (tests/k8s/podsec_eval.py) encode.
+#
+# validationFailureAction: Enforce => the API server REJECTS a matching
+# request (deterministic, no model in the path). Switch to Audit to only
+# record violations while you roll it out.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-privileged
+  annotations:
+    policies.kyverno.io/title: Disallow Privileged Containers
+    policies.kyverno.io/category: Pod Security
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Privileged containers share the host namespaces and devices and can
+      trivially escape to the node. This policy rejects any Pod whose
+      containers, initContainers, or ephemeralContainers set
+      securityContext.privileged = true.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: privileged-containers
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: >-
+          Privileged containers are not allowed. Set
+          securityContext.privileged to false (or omit it).
+        pattern:
+          spec:
+            =(ephemeralContainers):
+              - =(securityContext):
+                  =(privileged): "false"
+            =(initContainers):
+              - =(securityContext):
+                  =(privileged): "false"
+            containers:
+              - =(securityContext):
+                  =(privileged): "false"

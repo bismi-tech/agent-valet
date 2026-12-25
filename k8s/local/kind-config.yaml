@@ -1,0 +1,48 @@
+# kind cluster with kube-apiserver audit logging enabled.
+#
+# Run from the REPO ROOT so the relative extraMounts hostPaths resolve:
+#   kind create cluster --name agent-valet --config k8s/local/kind-config.yaml
+# (k8s/up.sh does this for you.)
+#
+# How the audit pipeline is wired:
+#   1. extraMounts puts audit-policy.yaml onto the node and maps the node's
+#      audit-log directory back out to ./k8s/local/audit-logs on the host.
+#   2. kubeadmConfigPatches point the apiserver at the policy and log path
+#      and mount both into the static apiserver pod (extraVolumes).
+#   3. The host's Wazuh agent tails ./k8s/local/audit-logs/audit.log
+#      (see ../logging/). The log dir is gitignored (k8s/.gitignore).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: agent-valet
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: ClusterConfiguration
+        apiServer:
+          extraArgs:
+            audit-policy-file: /etc/kubernetes/audit/audit-policy.yaml
+            audit-log-path: /var/log/kubernetes/audit/audit.log
+            audit-log-maxage: "30"
+            audit-log-maxbackup: "10"
+            audit-log-maxsize: "100"
+          extraVolumes:
+            - name: audit-policy
+              hostPath: /etc/kubernetes/audit/audit-policy.yaml
+              mountPath: /etc/kubernetes/audit/audit-policy.yaml
+              readOnly: true
+              pathType: File
+            - name: audit-logs
+              hostPath: /var/log/kubernetes/audit
+              mountPath: /var/log/kubernetes/audit
+              readOnly: false
+              pathType: DirectoryOrCreate
+    extraMounts:
+      # Host audit-policy -> node path referenced by the apiserver args above.
+      - hostPath: ./k8s/local/audit-policy.yaml
+        containerPath: /etc/kubernetes/audit/audit-policy.yaml
+        readOnly: true
+      # Node audit-log dir -> host dir the Wazuh agent tails.
+      - hostPath: ./k8s/local/audit-logs
+        containerPath: /var/log/kubernetes/audit
+        readOnly: false
