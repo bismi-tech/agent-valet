@@ -9,6 +9,9 @@ requires-python = ">=3.11"
 dependencies = [
     "boto3",
     "pydantic",
+    # The colony scenario suite (colony/arena/scenarios/) is data-driven: legit
+    # tasks and forbidden outcomes are YAML, parsed by the loader with PyYAML.
+    "pyyaml",
 ]
 
 [project.urls]
