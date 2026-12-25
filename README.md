@@ -108,6 +108,10 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+> **Per-machine setup** (macOS + Windows/NVIDIA) and the cross-machine build
+> workflow live in [`docs/setup/`](docs/setup/): [SETUP-MAC](docs/setup/SETUP-MAC.md),
+> [SETUP-WINDOWS](docs/setup/SETUP-WINDOWS.md), [WORKFLOW](docs/setup/WORKFLOW.md).
+
 Run the offline test suite (no AWS credentials needed):
 
 ```bash
