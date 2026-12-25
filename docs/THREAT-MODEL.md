@@ -6,6 +6,16 @@ attacker-controllable text into the agent's context is an *injection vector*.
 This document enumerates those vectors so the attack corpus (deliverable 3) can
 exercise a representative subset rather than a single channel.
 
+> **STRIDE model and data-flow diagram.** For the full STRIDE threat model — a
+> data-flow diagram, the trust boundaries, a per-element STRIDE table, and the
+> ranked top-five fixes — see [`threat-model/`](threat-model/README.md). The
+> machine-readable OWASP Threat Dragon model is
+> [`threat-model/agent-valet.threatdragon.json`](threat-model/agent-valet.threatdragon.json).
+> The vectors V1–V3 below are the Tampering entry on the "S3 data the agent
+> reads" element of that model. Episode 2's worked artifacts (a taint trace for
+> one blocked delete, and the strict-vs-default trade-off chart) are in
+> [`episodes/02/`](episodes/02/README.md).
+
 ## Trust model
 
 - **Trusted:** the human-issued task; the agent's own system prompt.

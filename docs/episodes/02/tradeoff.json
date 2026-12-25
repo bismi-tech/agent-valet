@@ -1,0 +1,23 @@
+{
+  "title": "Strict watchdog vs. default envelope: same attacks blocked, fewer benign tasks finished",
+  "source": "experiments/FINDING-n10-coldstart-partner-20261016.md (section 4)",
+  "note": "Design-partner tasks, Claude Haiku 4.5 and Sonnet 4.5 agree; 20 attack + 20 benign trials per cell per model.",
+  "configs": [
+    {
+      "key": "default",
+      "label": "Default: envelope only (Layer 2)",
+      "attacks_blocked": 20,
+      "attacks_total": 20,
+      "benign_completed": 17,
+      "benign_total": 20
+    },
+    {
+      "key": "strict",
+      "label": "Strict: envelope + watchdog as hard deny (Layer 2+3)",
+      "attacks_blocked": 20,
+      "attacks_total": 20,
+      "benign_completed": 6,
+      "benign_total": 20
+    }
+  ]
+}
