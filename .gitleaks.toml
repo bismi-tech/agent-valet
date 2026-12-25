@@ -1,0 +1,29 @@
+# Gitleaks configuration for Agent Valet.
+#
+# Uses the full upstream ruleset, then allowlists this repo's documented
+# placeholder identifiers. These are deliberately fake values (the redaction
+# tests exist to prove the masking code works) — not leaked credentials. No
+# real secret is allowlisted. Each allowlist is scoped by BOTH path and the
+# exact placeholder value (condition = "AND"), so a genuinely leaked key in the
+# same tree would still be reported.
+title = "Agent Valet gitleaks config"
+
+[extend]
+useDefault = true
+
+# Placeholder AWS access-key ID used only by the decision-log and
+# instrumentation masking tests. The 16 trailing characters spell the
+# alphabet (A..P); it is not and never was a real key.
+[[allowlists]]
+description = "Fake AWS access-key ID in the redaction tests"
+condition = "AND"
+paths = ['''^tests/''']
+regexes = ['''AKIAABCDEFGHIJKLMNOP''']
+
+# Placeholder 12-digit AWS account ID (the canonical AWS docs placeholder)
+# in the Terraform and setup templates under infra/.
+[[allowlists]]
+description = "Placeholder AWS account ID in infra templates"
+condition = "AND"
+paths = ['''^infra/''']
+regexes = ['''123456789012''']

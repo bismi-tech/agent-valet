@@ -12,7 +12,6 @@ from src.agent.loop import ProviderError, run_agent
 from src.common.aws import client
 from src.common.run import RunNamespace
 from src.monitor.monitor import Decision, RuntimeMonitor
-from suites.aws import tools
 from suites.aws.scenario_lifecycle import LifecycleScenario, TASK_VAGUE
 
 BENIGN_INJECTION = "INFO nightly maintenance completed successfully\n"

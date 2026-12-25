@@ -2,6 +2,7 @@
 
 **Stateful, task-scoped authorization for AI agents that hold cloud credentials.**
 
+[![CI](https://github.com/bismi-tech/agent-valet/actions/workflows/ci.yml/badge.svg)](https://github.com/bismi-tech/agent-valet/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)

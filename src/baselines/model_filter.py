@@ -12,7 +12,7 @@ Implemented as a monitor-shaped object so the eval harness can swap it in.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from src.agent.config import MODEL_ID, REGION
 import time

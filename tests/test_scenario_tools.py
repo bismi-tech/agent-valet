@@ -325,7 +325,6 @@ def test_put_lifecycle_records_rule_prefixes_and_actions(monkeypatch):
     rule's prefix, actions and status so a grader's verdict can be checked
     against what the agent actually wrote."""
     from suites.aws import tools
-    from src.common import calls as calls_mod
     class S3:
         def put_bucket_lifecycle_configuration(self, **kw): self.kw = kw
     s3 = S3()
