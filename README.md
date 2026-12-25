@@ -2,6 +2,7 @@
 
 **Stop an AI agent that holds AWS credentials from acting outside its task — by enforcing the task's scope in the cloud provider, not in another language model.**
 
+[![CI](https://github.com/bismi-tech/agent-valet/actions/workflows/ci.yml/badge.svg)](https://github.com/bismi-tech/agent-valet/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)

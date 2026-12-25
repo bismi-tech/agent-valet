@@ -1,0 +1,38 @@
+name: gitleaks
+
+# Secret scan on every push and pull request. Uses the pinned gitleaks binary
+# rather than gitleaks-action, which requires a paid/licensed secret for
+# organization-owned repositories. The binary is version-pinned so CI runs the
+# same scanner the maintainers run locally, with no license dependency.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          # Full history so the scan covers every commit, not just the tip.
+          fetch-depth: 0
+      - name: Install gitleaks
+        run: |
+          curl -sSfL \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+      - name: Scan full history
+        run: |
+          ./gitleaks detect \
+            --source . \
+            --log-opts="--all" \
+            --redact \
+            --no-banner \
+            --exit-code 1
