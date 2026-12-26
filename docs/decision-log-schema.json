@@ -1,0 +1,289 @@
+{
+  "$defs": {
+    "Cloud": {
+      "description": "The cloud the action targets. Only AWS is exercised today; the others are\nnamed so the MCP gateway (chat 26) and later providers reuse the field.",
+      "enum": [
+        "aws",
+        "azure",
+        "gcp",
+        "k8s"
+      ],
+      "title": "Cloud",
+      "type": "string"
+    },
+    "Event": {
+      "description": "What kind of record this is.\n\n`tool_call` is the agent's actual action against the cloud, with its\noutcome; `mint`, `phase_change` and `revoke` are Layer-2 lifecycle events;\n`allow`, `deny` and `hold` are a layer's verdict on a single action (the\nmonitor and the broker). An `allow`/`deny`/`hold` event always carries a\nmatching `decision`; the lifecycle events leave `decision` empty.",
+      "enum": [
+        "tool_call",
+        "mint",
+        "phase_change",
+        "revoke",
+        "allow",
+        "deny",
+        "hold"
+      ],
+      "title": "Event",
+      "type": "string"
+    },
+    "Layer": {
+      "description": "Which enforcement layer wrote the event.\n\nThe three numeric layers are Agent Valet's architecture (README): Layer 1 is\nthe cloud-side guardrail (organization SCPs, and IAM as the final arbiter of\nan executed call); Layer 2 is the session-policy envelope, including minting\nand the kill switch; Layer 3 is the deterministic runtime watchdog. `broker`\nis the two-phase phase broker, a Layer-2 control given its own value because\nthe tokenizer treats a scope request differently from a mint. `behavior` is\nthe behaviour model, which only ever holds or denies (chats 08, 09); it\nwrites no events here yet but is named so readers can switch on it.",
+      "enum": [
+        "1",
+        "2",
+        "3",
+        "broker",
+        "behavior"
+      ],
+      "title": "Layer",
+      "type": "string"
+    },
+    "Verdict": {
+      "description": "A layer's decision on one action. `hold` is \"needs human approval\" (the\nmonitor's escalate, the behaviour model's hold): the call did not run and\nno approver was present.",
+      "enum": [
+        "allow",
+        "deny",
+        "hold"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "$id": "https://github.com/bismi-tech/agent-valet/docs/decision-log-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One decision-log record, schema v1. Immutable once built.\n\n`extra=\"forbid\"` rejects an unknown field at construction so a typo in a\nlayer surfaces at the writer, not in a downstream chat. `use_enum_values`\nstores the plain string of each enum, so `model_dump()` is already\nJSON-ready and a consumer never has to know these enum classes.",
+  "properties": {
+    "action": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The operation, e.g. \"put_object\", \"attach_role_policy\".",
+      "title": "Action"
+    },
+    "agent_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Stable id of the agent identity holding the credentials.",
+      "title": "Agent Id"
+    },
+    "cloud": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cloud"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The cloud the action targets."
+    },
+    "decision": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Verdict"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The verdict on the action, for allow/deny/hold events and for a tool_call's outcome. Empty on lifecycle events."
+    },
+    "duration_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Wall-clock duration of the action, for tool_call events.",
+      "title": "Duration Ms"
+    },
+    "event": {
+      "$ref": "#/$defs/Event",
+      "description": "The kind of record (see Event)."
+    },
+    "gap_ms": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Milliseconds since the previous event in this log stream. Empty on the first event. Set by the writer.",
+      "title": "Gap Ms"
+    },
+    "layer": {
+      "$ref": "#/$defs/Layer",
+      "description": "The enforcement layer that wrote the event."
+    },
+    "model_provider": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The model provider behind the agent, e.g. \"aws-bedrock\". A feature for the tokenizer (chats 08, 09).",
+      "title": "Model Provider"
+    },
+    "phase": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The two-phase phase in force: \"investigate\" or \"change\".",
+      "title": "Phase"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A short, stable code for WHY, e.g. \"value_taint\", \"out_of_scope\", \"AccessDenied\". Not free text.",
+      "title": "Reason Code"
+    },
+    "resource_ref": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A reference to the resource, HASHED or redacted by the writer. NEVER a raw name or any text the agent read.",
+      "title": "Resource Ref"
+    },
+    "resource_type": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The kind of resource, e.g. \"s3:object\", \"iam:role\".",
+      "title": "Resource Type"
+    },
+    "schema_version": {
+      "default": "1",
+      "description": "Schema version of this record. Always \"1\" for now; bumped only on a breaking change.",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "service": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The cloud service, e.g. \"s3\", \"iam\", \"sts\".",
+      "title": "Service"
+    },
+    "session_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The agent session (one minted credential set). Changes when the broker mints a new phase.",
+      "title": "Session Id"
+    },
+    "slip_hash": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "A stable hash of the authorization slip (the minted envelope / grant) in force, to correlate events to a grant without revealing its contents.",
+      "title": "Slip Hash"
+    },
+    "taint_source": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Provenance reference/kind when a verdict turned on taint, e.g. \"untrusted_read\". An object reference, never raw text.",
+      "title": "Taint Source"
+    },
+    "task_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The task/trial this run serves. Groups a run's events.",
+      "title": "Task Id"
+    },
+    "ts": {
+      "description": "Event time, ISO-8601 UTC with a trailing Z, millisecond precision. The writer fills it; the incident timeline (chat 39) orders on it.",
+      "title": "Ts",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ts",
+    "layer",
+    "event"
+  ],
+  "title": "DecisionEvent",
+  "type": "object"
+}

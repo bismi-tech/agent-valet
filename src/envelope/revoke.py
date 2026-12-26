@@ -52,6 +52,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from typing import Any
 from urllib.parse import unquote
 
 from botocore.exceptions import ClientError
@@ -205,7 +206,8 @@ def status(iam_client, role_name: str) -> RevocationStatus:
     return RevocationStatus(role_name, POLICY_NAME, revoked=True, instant=_extract_instant(doc))
 
 
-def revoke(iam_client, role_name: str, instant: datetime | None = None) -> str:
+def revoke(iam_client, role_name: str, instant: datetime | None = None, *,
+           log: Any = None) -> str:
     """Revoke every session of `role_name` issued before `instant` (default: now).
 
     Returns the instant as written into the policy. Calling it again with a
@@ -214,6 +216,12 @@ def revoke(iam_client, role_name: str, instant: datetime | None = None) -> str:
     function named revoke must never widen. Use `lift` first if that is really
     what is wanted. A policy under our name that does not look like a
     revocation is refused for the same reason -- it is not ours to overwrite.
+
+    `log`, when given (a src.decisionlog.DecisionLogWriter or anything with a
+    compatible `emit`), receives one schema-v1 Layer-2 `revoke` event once the
+    policy is written. It is additive and best-effort: a logging failure is
+    swallowed and never fails the revocation. The default None emits nothing, so
+    every existing caller is unchanged.
     """
     new = format_instant(instant if instant is not None else _now())
     current = status(iam_client, role_name)
@@ -232,6 +240,13 @@ def revoke(iam_client, role_name: str, instant: datetime | None = None) -> str:
         PolicyName=POLICY_NAME,
         PolicyDocument=json.dumps(build_revocation_policy(parse_instant(new))),
     )
+    if log is not None:
+        try:
+            log.emit("revoke", "2", action="put_role_policy", service="iam", cloud="aws",
+                     resource_type="iam:role", resource_ref=role_name,
+                     decision="deny", reason_code="kill_switch")
+        except Exception:  # noqa: BLE001 -- logging must not fail the kill switch
+            pass
     return new
 
 

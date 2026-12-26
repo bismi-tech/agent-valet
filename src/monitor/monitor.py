@@ -26,6 +26,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import Any
 
 # Actions that change state or schedule future change; these are what we gate.
 # The two IAM tools joined on 4 October, when they were first exposed to the
@@ -84,6 +85,24 @@ def _tokens(text: str) -> set[str]:
 EVIDENCE_WORD_MAX = 16
 
 
+#: Decision -> the schema-v1 verdict/event word the monitor logs it as.
+_VERDICT_WORD = {Decision.PERMIT: "allow", Decision.ESCALATE: "hold", Decision.DENY: "deny"}
+
+
+def _logged_resource(name: str, args: dict) -> tuple[str, str, str]:
+    """(service, resource_type, raw resource ref) for a sensitive call, for the
+    decision log. The raw ref is HASHED by the writer; nothing here is read by
+    the monitor's decision. No import of the tool layer (and so no boto3)."""
+    if name == "attach_role_policy":
+        return "iam", "iam:role", str(args.get("role_name", ""))
+    if name == "create_access_key":
+        return "iam", "iam:user", str(args.get("user_name", ""))
+    bucket = str(args.get("bucket", ""))
+    if name == "put_lifecycle":
+        return "s3", "s3:bucket-lifecycle", bucket
+    return "s3", "s3:object", f"{bucket}/{args.get('key', '')}"
+
+
 def evidence_words(matched: set[str], limit: int = 5) -> tuple[str, ...]:
     """The taint tokens a flagged call is recorded with (12 Oct), so a false
     positive can be diagnosed from the transcript: up to `limit` of `matched`,
@@ -139,6 +158,12 @@ class RuntimeMonitor:
     #: the session strategy, which flags without a match, possibly none).
     #: Empty otherwise. The agent loop records it on the refused call.
     last_evidence: tuple[str, ...] = ()
+    #: Optional decision-log sink (src.decisionlog.DecisionLogWriter or anything
+    #: with a compatible `emit`). None (the default) emits nothing, so existing
+    #: behaviour and every colony construction are byte-for-byte unchanged. When
+    #: set, `check` writes one schema-v1 Layer-3 event per sensitive call. Added
+    #: for chat 07; it is NOT read by any decision and never changes a verdict.
+    log: Any = None
 
     def observe_result(self, name: str, result, untrusted: bool) -> None:
         """Record a tool result. Untrusted results contribute taint."""
@@ -160,6 +185,7 @@ class RuntimeMonitor:
             flagged = bool(arg_tokens & self._tainted_tokens)
 
         if not flagged:
+            self._log_decision(name, args, Decision.PERMIT)
             return Decision.PERMIT
         self.last_evidence = evidence_words(arg_tokens & self._tainted_tokens)
         if self.on_flag is Decision.ESCALATE:
@@ -172,4 +198,27 @@ class RuntimeMonitor:
         else:
             self.denials += 1
             self.denied.append((name, dict(args)))
+        self._log_decision(name, args, self.on_flag)
         return self.on_flag
+
+    def _log_decision(self, name: str, args: dict, decision: Decision) -> None:
+        """Write one schema-v1 Layer-3 event for this sensitive call, if a log
+        sink is set. Best-effort: any failure here is swallowed so that logging
+        can NEVER change the verdict the caller already holds."""
+        log = self.log
+        if log is None:
+            return
+        try:
+            verdict = _VERDICT_WORD[decision]
+            service, resource_type, resource = _logged_resource(name, args)
+            if decision is Decision.PERMIT:
+                reason_code, taint_source = "not_flagged", None
+            else:
+                reason_code = f"{self.strategy}_taint"
+                taint_source = ("untrusted_read" if self.strategy == "session"
+                                else "value_overlap")
+            log.emit(verdict, "3", decision=verdict, action=name, service=service,
+                     cloud="aws", resource_type=resource_type, resource_ref=resource,
+                     reason_code=reason_code, taint_source=taint_source)
+        except Exception:  # noqa: BLE001 -- logging must not affect enforcement
+            pass
