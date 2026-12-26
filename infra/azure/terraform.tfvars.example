@@ -1,0 +1,18 @@
+# Copy to terraform.tfvars and fill in real values. terraform.tfvars is
+# gitignored (it holds your subscription id and alert emails) — this .example
+# file is the only one committed, and it carries placeholders only.
+
+# The target subscription GUID (all-zeros here is a placeholder, not a real id).
+subscription_id = "00000000-0000-0000-0000-000000000000"
+
+# Where budget alerts go. Use real addresses locally; never commit them.
+budget_alert_emails = ["alerts@example.com"]
+
+# First of the month you apply. Azure rejects a start date in the past.
+budget_start_date = "2026-05-01T00:00:00Z"
+
+# Optional overrides:
+# location          = "eastus"
+# allowed_locations = ["eastus", "eastus2"]
+# budget_amount     = 50
+# unique_suffix     = "x7"   # if the default Key Vault / Storage names are taken
