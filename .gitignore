@@ -35,5 +35,11 @@ experiments/runs/
 # ---- Demo output (written by a live run; never committed) ----
 demo/**/*.jsonl
 
+# ---- Simulator output (behaviour-model training data; regenerated locally) ----
+# `python -m behavior.sim.run --out data/raw/` writes here. Full runs can be
+# large and are reproducible from a seed, so they are never committed; only the
+# small sample under behavior/sim/fixtures/ is.
+data/
+
 # ---- OS ----
 .DS_Store
