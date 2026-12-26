@@ -1,0 +1,92 @@
+name: azure-plan
+
+# Terraform for the Azure landing zone (infra/azure).
+#
+# Two jobs:
+#   validate — fmt + validate with NO backend and NO credentials. Always runs,
+#              so every PR that touches infra/azure gets a real check offline.
+#   plan     — `terraform plan` against the subscription, signing in with
+#              workload-identity federation (OIDC): no client secret anywhere.
+#              It is gated on the repo variable AZURE_PLAN_ENABLED so it stays
+#              skipped (green) until the federated credential and secrets are
+#              configured. It NEVER applies.
+#
+# Federation setup (done once, by a human, see infra/azure/README.md):
+#   - An Entra app / user-assigned identity with a federated credential whose
+#     subject is limited to THIS repo and THIS branch, e.g.
+#       repo:bismi-tech/agent-valet:ref:refs/heads/main
+#   - Repo secrets AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID.
+#   - Repo variable AZURE_PLAN_ENABLED = "true".
+
+on:
+  pull_request:
+    paths:
+      - "infra/azure/**"
+      - ".github/workflows/azure-plan.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/azure/**"
+      - ".github/workflows/azure-plan.yml"
+  workflow_dispatch:
+
+# Least privilege at the top level: read the repo only. The plan job adds the
+# id-token permission it needs for OIDC; no job may do more than it declares.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/azure
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.9.8"
+      - name: Format check
+        run: terraform fmt -check -recursive
+      - name: Init (no backend, no credentials)
+        run: terraform init -backend=false
+      - name: Validate
+        run: terraform validate
+
+  plan:
+    needs: validate
+    # Stays skipped until the federation + secrets are set up. Keeps the draft
+    # PR green and ensures plan never runs without a configured OIDC trust.
+    if: vars.AZURE_PLAN_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # mint the OIDC token for federation
+      contents: read
+    defaults:
+      run:
+        working-directory: infra/azure
+    env:
+      # azurerm reads these for OIDC sign-in. No ARM_CLIENT_SECRET exists.
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      # Terraform inputs. The subscription id comes from the secret; the alert
+      # emails do not affect the plan's cost, so a placeholder is used in CI
+      # (real addresses live in terraform.tfvars for local applies).
+      TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_budget_alert_emails: '["alerts@example.com"]'
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - uses: azure/login@04246c88fbb67cf4b1b3511549baf3d6d25dc5aa # v2.3.2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3.1.2
+        with:
+          terraform_version: "1.9.8"
+      - name: Init (no backend)
+        run: terraform init -backend=false
+      - name: Plan (read-only; never apply)
+        run: terraform plan -input=false
