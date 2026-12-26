@@ -1,0 +1,98 @@
+{
+  "vocab_version": "behavior.tokens/v1",
+  "colony_schema_ref": "colony.tokens/v1",
+  "source_run": {
+    "sim_version": "1",
+    "schema_version": "1",
+    "seed": 1,
+    "sessions": 50,
+    "git_commit": "c13835008c7743538f355c61c62fdd72ac14af99"
+  },
+  "split": {
+    "seed": 20240518,
+    "normal_ratios": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "attacks_in_train": 0
+  },
+  "block_size": 128,
+  "vocab_size": 71,
+  "token_design": {
+    "scheme": "factored",
+    "tokens_per_event": 10,
+    "factored_vocab_size": 71,
+    "composite_vocab_size": 41
+  },
+  "sequence_length": {
+    "count": 50,
+    "min": 45,
+    "max": 135,
+    "mean": 95.4,
+    "median": 95.0,
+    "p10": 65,
+    "p90": 125,
+    "p99": 135,
+    "total_tokens": 4770
+  },
+  "splits": {
+    "train": {
+      "sessions": 22,
+      "normal": 22,
+      "attack": 0,
+      "tokens": 1900,
+      "windows": 14,
+      "unk_tokens": 0,
+      "session_length": {
+        "count": 22,
+        "min": 45,
+        "max": 115,
+        "mean": 86.36,
+        "median": 90.0,
+        "p10": 55,
+        "p90": 105,
+        "p99": 115,
+        "total_tokens": 1900
+      }
+    },
+    "val": {
+      "sessions": 14,
+      "normal": 5,
+      "attack": 9,
+      "tokens": 1420,
+      "windows": 11,
+      "unk_tokens": 4,
+      "session_length": {
+        "count": 14,
+        "min": 65,
+        "max": 135,
+        "mean": 101.43,
+        "median": 100.0,
+        "p10": 75,
+        "p90": 115,
+        "p99": 135,
+        "total_tokens": 1420
+      }
+    },
+    "test": {
+      "sessions": 14,
+      "normal": 4,
+      "attack": 10,
+      "tokens": 1450,
+      "windows": 11,
+      "unk_tokens": 1,
+      "session_length": {
+        "count": 14,
+        "min": 65,
+        "max": 135,
+        "mean": 103.57,
+        "median": 100.0,
+        "p10": 75,
+        "p90": 125,
+        "p99": 125,
+        "total_tokens": 1450
+      }
+    }
+  }
+}

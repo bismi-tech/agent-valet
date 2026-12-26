@@ -20,6 +20,12 @@ Author = "https://fihammarzook.com"
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
+# Training the behaviour model (Chat 10) needs PyTorch. It is deliberately NOT a
+# runtime dependency: the tokenizer, splits and context-window packing
+# (behavior/tokenizer.py, behavior/dataset.py) are pure Python and run -- with
+# their tests -- without torch. Only behavior.dataset.TorchWindowDataset imports
+# it, lazily, so CI stays torch-free. Install with `pip install agent-valet[train]`.
+train = ["torch"]
 
 [build-system]
 requires = ["setuptools>=68"]
