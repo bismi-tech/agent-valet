@@ -32,5 +32,8 @@ experiments/**/*.transcripts/
 experiments/**/*.log
 experiments/runs/
 
+# ---- Demo output (written by a live run; never committed) ----
+demo/**/*.jsonl
+
 # ---- OS ----
 .DS_Store

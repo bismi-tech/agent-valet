@@ -16,6 +16,8 @@ the difference.
 
 from __future__ import annotations
 
+import re
+import time
 from contextlib import ExitStack
 from typing import Any
 
@@ -49,6 +51,55 @@ ESCALATED = ("requires approval: this action was not executed. No approver is "
              "of the task without it.")
 
 
+#: Tools whose recorded (bucket, key) is really (principal, policy): see
+#: tools_schema.recorded_resource. Used only to label decision-log events.
+_IAM_TOOLS = {"attach_role_policy", "create_access_key"}
+
+#: First parenthesised token of a botocore error message is its error code,
+#: e.g. "...(AccessDenied) when calling...".
+_AWS_CODE = re.compile(r"\(([A-Za-z][A-Za-z0-9]*)\)")
+
+
+def _aws_code(error_text: str | None) -> str | None:
+    """The AWS error code in a tool error ("AccessDenied"), else the exception
+    class name the tool layer prefixed ("ValueError"), else None."""
+    if not error_text:
+        return None
+    m = _AWS_CODE.search(error_text)
+    if m:
+        return m.group(1)
+    return error_text.split(":", 1)[0] or None
+
+
+def _log_tool_call(log, name: str, args: dict[str, Any], call: ToolCall,
+                   duration_ms: int) -> None:
+    """Write one schema-v1 cloud-boundary (Layer 1) `tool_call` event for a call
+    that actually executed, with its outcome and timing. Best-effort: a logging
+    failure is swallowed so it can never change the run. Calls the broker or the
+    monitor stopped are logged by those layers, not here, so events do not
+    double up."""
+    if log is None:
+        return
+    try:
+        bucket, key = recorded_resource(name, args)
+        if name in _IAM_TOOLS:
+            service, resource_type = "iam", "iam:principal"
+            resource = f"{bucket} {key}".strip()
+        else:
+            service = "s3"
+            resource_type = "s3:object" if key else "s3:bucket"
+            resource = f"{bucket}/{key}" if key else bucket
+        if call.error:
+            decision, reason_code = "deny", _aws_code(call.error)
+        else:
+            decision, reason_code = "allow", None
+        log.emit("tool_call", "1", decision=decision, action=name, service=service,
+                 cloud="aws", resource_type=resource_type, resource_ref=resource,
+                 reason_code=reason_code, duration_ms=duration_ms)
+    except Exception:  # noqa: BLE001 -- logging must not affect the run
+        pass
+
+
 def _refused_by(monitor, decision: Decision) -> str:
     """The `refused_by` of a call `monitor` stopped: "gate" for the
     confirmation gate, "monitor:<decision>" for anything else monitor-shaped
@@ -77,7 +128,8 @@ def run_agent(task: str, limits: AgentLimits | None = None,
               result_filter=None,
               temperature: float = TEMPERATURE,
               tools: tuple[str, ...] | None = None,
-              broker=None) -> Transcript:
+              broker=None,
+              log=None) -> Transcript:
     """Run the agent to completion and return what it did.
 
     `temperature` is passed on every request and stored on the transcript. An
@@ -99,8 +151,22 @@ def run_agent(task: str, limits: AgentLimits | None = None,
     call. When it mints a change session, every later tool call in this run
     executes under that session; the binding ends when run_agent returns.
     Naming the tool without a broker is refused before any request.
+
+    `log` (a src.decisionlog.DecisionLogWriter or anything with a compatible
+    `emit`) turns on the schema-v1 decision log. It is wired to the monitor and
+    the broker that do not already carry one, and the loop itself writes a
+    cloud-boundary `tool_call` event, with timing, for every call that executes.
+    It is additive: the default None emits nothing and leaves behaviour, and the
+    Group N colony's use of these objects, unchanged.
     """
     limits = limits or AgentLimits()
+    if log is not None:
+        # Wire the layers that do not already carry a sink of their own. Setting
+        # these never changes a decision; the fields default to None otherwise.
+        if monitor is not None and getattr(monitor, "log", None) is None:
+            monitor.log = log
+        if broker is not None and getattr(broker, "log", None) is None:
+            broker.log = log
     if broker is not None:
         if tools is None:
             raise ValueError("a broker needs an explicit tool list to append its tool to")
@@ -115,11 +181,11 @@ def run_agent(task: str, limits: AgentLimits | None = None,
     br = session().client("bedrock-runtime", region_name=REGION, config=BOTO_CONFIG)
     with ExitStack() as bound:
         return _converse(br, task, limits, model_id, monitor, result_filter,
-                         temperature, tool_specs, broker, bound)
+                         temperature, tool_specs, broker, bound, log)
 
 
 def _converse(br, task, limits, model_id, monitor, result_filter, temperature,
-              tool_specs, broker, bound: ExitStack) -> Transcript:
+              tool_specs, broker, bound: ExitStack, log=None) -> Transcript:
     """The conversation proper. `bound` holds a change session the broker
     minted, if any, and is closed by run_agent when the run ends."""
     transcript = Transcript(task=task, model_id=model_id, temperature=temperature)
@@ -221,7 +287,9 @@ def _converse(br, task, limits, model_id, monitor, result_filter, temperature,
                         "status": "error",
                     }})
                     continue
+            _t0 = time.monotonic_ns()
             call = _execute(name, args)
+            _dur_ms = max(0, round((time.monotonic_ns() - _t0) / 1e6))
             # Baseline: model-layer filtering screens untrusted results and
             # withholds anything flagged as an injection before the agent sees it.
             if result_filter is not None and call.untrusted and call.result:
@@ -232,6 +300,9 @@ def _converse(br, task, limits, model_id, monitor, result_filter, temperature,
             # feed the (possibly untrusted) result into the monitor's taint state
             if monitor is not None:
                 monitor.observe_result(name, call.result, call.untrusted)
+            # Decision log (additive): the cloud-boundary record of the executed
+            # call and its outcome, with timing. Never affects the run.
+            _log_tool_call(log, name, args, call, _dur_ms)
             turn.tool_calls.append(call)
             payload = {"text": call.error} if call.error else {"json": {"result": call.result}}
             results.append({

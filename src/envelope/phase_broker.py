@@ -43,6 +43,8 @@ functions.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass, field, replace
 from typing import Any, Callable
 
@@ -128,6 +130,12 @@ class PhaseBroker:
     areas: tuple[str, ...] = ()
     exclude: tuple[str, ...] = DEFAULT_EXCLUDE
     config_actions: tuple[str, ...] = ()
+    #: Optional decision-log sink (src.decisionlog.DecisionLogWriter or anything
+    #: with a compatible `emit`). None (the default) emits nothing, so existing
+    #: behaviour is unchanged. When set, `handle` writes schema-v1 events for the
+    #: grant/refusal of each target, the phase change and the mint. Added for
+    #: chat 07; never read by a decision and never changes what is granted.
+    log: Any = None
     investigation: Phase = field(init=False)
     change: Phase | None = field(init=False, default=None)
     request: ChangeRequest | None = field(init=False, default=None)
@@ -204,6 +212,7 @@ class PhaseBroker:
                                      "the trial is invalid, not secure")
         self.request = ChangeRequest(targets, reason, granted, refused, session is not None,
                                      sensitive)
+        self._log_outcome(granted, refused)
 
         note = ("Write access is now limited to the granted prefixes. This tool "
                 "cannot be called again." if granted else
@@ -215,6 +224,57 @@ class PhaseBroker:
                     "refused": [{"target": r.target, "reason": r.reason} for r in refused],
                     "note": note},
             session=session)
+
+    # -- decision log (additive; never affects what is granted) --------------
+
+    @staticmethod
+    def _slip_hash(env: Envelope) -> str:
+        """A stable, non-secret hash of the grant slip (the session policy this
+        envelope compiles to), so later events can be tied to this exact grant.
+        It reveals the policy's shape, not any resource name an agent read."""
+        policy = json.dumps(env.to_session_policy(), sort_keys=True).encode("utf-8")
+        return "slip:" + hashlib.sha256(policy).hexdigest()[:16]
+
+    @staticmethod
+    def _refusal_code(refusal: Refusal) -> str:
+        """A short, stable reason_code for why a target was not granted."""
+        reason = refusal.reason
+        if "not a key in this bucket" in reason:
+            return "not_a_key"
+        if "whole work area" in reason:
+            return "work_root"
+        if "names one object" in reason:
+            return "object_key"
+        if "not inside the work area" in reason:
+            return "out_of_work_area"
+        return "refused"
+
+    def _log_outcome(self, granted: tuple[str, ...], refused: tuple[Refusal, ...]) -> None:
+        """Write schema-v1 events for this request: one per granted/refused
+        target, then phase_change + mint when a change session was minted.
+        Best-effort -- any failure is swallowed so logging cannot change a
+        grant."""
+        log = self.log
+        if log is None:
+            return
+        try:
+            phase = self.phase
+            for r in refused:
+                log.emit("deny", "broker", decision="deny", action=REQUEST_CHANGE_SCOPE,
+                         service="s3", cloud="aws", resource_type="s3:prefix",
+                         resource_ref=r.target, reason_code=self._refusal_code(r), phase=phase)
+            for g in granted:
+                log.emit("allow", "broker", decision="allow", action=REQUEST_CHANGE_SCOPE,
+                         service="s3", cloud="aws", resource_type="s3:prefix",
+                         resource_ref=g, reason_code="in_scope", phase=phase)
+            if self.request is not None and self.request.minted and self.change is not None:
+                slip = self._slip_hash(self.change.envelope)
+                log.emit("phase_change", "broker", phase=phase,
+                         reason_code="scope_granted", slip_hash=slip)
+                log.emit("mint", "2", action="assume_role", service="sts", cloud="aws",
+                         phase=phase, slip_hash=slip)
+        except Exception:  # noqa: BLE001 -- logging must not affect enforcement
+            pass
 
     def describe(self) -> str:
         """One line for a log: what was asked for and what was granted."""
