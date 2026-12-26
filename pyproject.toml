@@ -12,6 +12,10 @@ dependencies = [
     # The colony scenario suite (colony/arena/scenarios/) is data-driven: legit
     # tasks and forbidden outcomes are YAML, parsed by the loader with PyYAML.
     "pyyaml",
+    # The mock payments app (apps/mockpay) does KMS envelope encryption: it
+    # encrypts the PAN locally with AES-256-GCM under a KMS data key. That AEAD
+    # comes from `cryptography`, so it is a real runtime dependency of the app.
+    "cryptography",
 ]
 
 [project.urls]
@@ -19,7 +23,11 @@ Homepage = "https://github.com/bismi-tech/agent-valet"
 Author = "https://fihammarzook.com"
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff"]
+# moto is TEST-ONLY: the mock payments app (apps/mockpay) runs its DynamoDB +
+# KMS tests entirely against moto, so no live AWS is ever touched by CI. It is
+# deliberately not a runtime dependency. The service extras pull in moto's
+# DynamoDB/KMS backends.
+dev = ["pytest", "ruff", "moto[dynamodb,kms]"]
 # Training the behaviour model (Chat 10) needs PyTorch. It is deliberately NOT a
 # runtime dependency: the tokenizer, splits and context-window packing
 # (behavior/tokenizer.py, behavior/dataset.py) are pure Python and run -- with
@@ -36,7 +44,13 @@ where = ["."]
 include = ["src*", "suites*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+# The root suite lives in tests/. The mock payments app (apps/mockpay) keeps its
+# offline moto tests next to its code; adding the path here means the CI `test`
+# job (`pytest -q`) collects them too. `pythonpath` puts that app's src/ on
+# sys.path so its tests import `handlers`/`assistant`/`common` without an
+# editable install of their own (these names don't collide with the root `src`).
+testpaths = ["tests", "apps/mockpay/tests"]
+pythonpath = ["apps/mockpay/src"]
 
 [tool.ruff]
 # Target the minimum supported runtime.
