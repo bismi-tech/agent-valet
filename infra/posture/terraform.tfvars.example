@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars (gitignored) and fill in real values:
+#   cp terraform.tfvars.example terraform.tfvars
+
+# Your AWS lab account ID (twelve digits, no dashes).
+# Guards against applying the stack to the wrong account.
+lab_account_id = ""
+
+# Email address that budget-alert notifications are sent to.
+alert_email = ""
+
+# Monthly cost budget in USD (string).
+monthly_budget = "20"
+
+# AWS region for the posture stack.
+region = "us-east-1"
