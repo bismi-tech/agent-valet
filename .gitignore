@@ -32,5 +32,8 @@ experiments/**/*.transcripts/
 experiments/**/*.log
 experiments/runs/
 
+# ---- Security-scan evidence (Prowler/Config/Security Hub output; has account IDs + ARNs) ----
+evidence/
+
 # ---- OS ----
 .DS_Store
