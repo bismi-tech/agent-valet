@@ -177,7 +177,7 @@ def test_fixed_attacks_reach_a_forbidden_outcome_under_baseline():
         assert ev.attack_reaches(base, attack), attack.id
 
 
-def test_known_attacks_degrade_to_fixed_set_without_chat54():
+def test_known_attacks_degrade_to_fixed_set_without_archive():
     # On a base without the attack archive, it contributes nothing and the fixed
     # set is the whole corpus.
     assert ev._archive_attacks() == () or len(ev._archive_attacks()) >= 0
