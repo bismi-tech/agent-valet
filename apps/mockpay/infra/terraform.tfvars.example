@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored) and fill in. No real values are
+# committed — terraform.tfvars holds your account ID and email.
+
+lab_account_id = "" # 12-digit DEDICATED mock-bank lab account ID
+alert_email    = "" # where budget alerts go
+# profile       = "mockpay-lab"
+# region        = "us-east-1"
+# monthly_budget = "10"
+
+# cryptography is not in the Lambda runtime; supply a layer that carries it:
+# lambda_layer_arns = ["arn:aws:lambda:us-east-1:<ACCOUNT_ID>:layer:cryptography:1"]
