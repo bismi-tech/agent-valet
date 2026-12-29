@@ -1,6 +1,6 @@
 """Decision-log schema v1: the model, the writer, and every layer's emission.
 
-Fully offline (tracker, chat 07). Nothing here touches AWS, Bedrock or the
+Fully offline (decision-log schema track). Nothing here touches AWS, Bedrock or the
 network: the envelopes come from the real pure functions in
 src/envelope/phases.py, minting and the Converse client and the IAM client are
 stubbed, and the writer writes to an in-memory buffer or tmp_path.

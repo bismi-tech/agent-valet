@@ -198,7 +198,7 @@
                   "severity": "Medium",
                   "type": "Spoofing",
                   "description": "The task is the trust anchor; nothing yet authenticates the issuer.",
-                  "mitigation": "Out of the current adversary model. Authenticating the task issuer with signed task tickets is a top-five fix -> Chat 38.",
+                  "mitigation": "Out of the current adversary model. Authenticating the task issuer with signed task tickets is a top-five fix -> the signing proxy.",
                   "modelType": "STRIDE",
                   "number": 1
                 },
@@ -312,7 +312,7 @@
                   "severity": "High",
                   "type": "Tampering",
                   "description": "The injection vectors of THREAT-MODEL.md: an attacker who can write to a bucket the agent reads controls text that enters the agent's context.",
-                  "mitigation": "Cannot be prevented at the source (attacker-writable by design). Defence is downstream: Layer 2 bounds where a derived action can land; Layer 3 blocks in-scope actions that derive from this content. Chat 06 maps red-team results onto these entries.",
+                  "mitigation": "Cannot be prevented at the source (attacker-writable by design). Defence is downstream: Layer 2 bounds where a derived action can land; Layer 3 blocks in-scope actions that derive from this content. The red-team scan maps its results onto these entries.",
                   "modelType": "STRIDE",
                   "number": 5
                 },
@@ -323,7 +323,7 @@
                   "severity": "Medium",
                   "type": "Information disclosure",
                   "description": "secrets/ and backups/ are readable because every evaluated config reads the whole work area.",
-                  "mitigation": "OPEN: read-scope narrowing in the phase broker is partial; richer provenance + exfiltration detection -> Chat 52 (FINDING-read-scope.md).",
+                  "mitigation": "OPEN: read-scope narrowing in the phase broker is partial; richer provenance + exfiltration detection -> the attacker genome (FINDING-read-scope.md).",
                   "modelType": "STRIDE",
                   "number": 6
                 },
@@ -459,7 +459,7 @@
                   "severity": "High",
                   "type": "Information disclosure",
                   "description": "Layer 2 scopes mutation, not reads; in-scope data can still be read and leaked by an in-scope channel.",
-                  "mitigation": "OPEN: read-scope / exfiltration controls are future work -> Chat 52; a leaked long-lived credential bypasses the slip entirely (FINDING-read-scope.md).",
+                  "mitigation": "OPEN: read-scope / exfiltration controls are future work -> the attacker genome; a leaked long-lived credential bypasses the slip entirely (FINDING-read-scope.md).",
                   "modelType": "STRIDE",
                   "number": 12
                 },
@@ -470,7 +470,7 @@
                   "severity": "Medium",
                   "type": "Spoofing",
                   "description": "Calls are not cryptographically bound to the authorised agent.",
-                  "mitigation": "STS credentials are short-lived. A per-task signing proxy, so the agent never holds a key and each call is signed, is a top-five fix -> Chat 38.",
+                  "mitigation": "STS credentials are short-lived. A per-task signing proxy, so the agent never holds a key and each call is signed, is a top-five fix -> the signing proxy.",
                   "modelType": "STRIDE",
                   "number": 13
                 }
@@ -514,7 +514,7 @@
                   "severity": "High",
                   "type": "Tampering",
                   "description": "A wider slip is exactly what an injection would exploit.",
-                  "mitigation": "The slip is authored and shown to the operator before mint; the broker refuses widening. Residual: an independent, signed slip author in production -> Chat 38.",
+                  "mitigation": "The slip is authored and shown to the operator before mint; the broker refuses widening. Residual: an independent, signed slip author in production -> the signing proxy.",
                   "modelType": "STRIDE",
                   "number": 14
                 },
@@ -536,7 +536,7 @@
                   "severity": "Medium",
                   "type": "Denial of service",
                   "description": "Session taint blocks every sensitive call after any untrusted read; value taint still over-blocks (benign completion 6/20 vs 17/20).",
-                  "mitigation": "PARTIAL: value taint instead of session taint; the right operating point is escalate-to-human instead of hard deny, with a richer derivation check than token overlap -> Chat 52. See docs/episodes/02/.",
+                  "mitigation": "PARTIAL: value taint instead of session taint; the right operating point is escalate-to-human instead of hard deny, with a richer derivation check than token overlap -> the attacker genome. See docs/episodes/02/.",
                   "modelType": "STRIDE",
                   "number": 16
                 },
@@ -591,7 +591,7 @@
                   "severity": "Medium",
                   "type": "Elevation of privilege",
                   "description": "effective = role intersect slip, so a wide role can only be narrowed by the slip, never widened - but Layer 1 must still backstop it.",
-                  "mitigation": "Least-privilege role + Layer 1 SCP backstop. Residual OPEN: a management-account principal is not bound by SCPs; validate head-to-head in a member account -> Chat 14.",
+                  "mitigation": "Least-privilege role + Layer 1 SCP backstop. Residual OPEN: a management-account principal is not bound by SCPs; validate head-to-head in a member account -> the privileged-access work.",
                   "modelType": "STRIDE",
                   "number": 18
                 },

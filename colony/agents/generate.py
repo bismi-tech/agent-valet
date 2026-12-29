@@ -2,7 +2,7 @@
 
 Each line is one benign session produced by :mod:`colony.agents.normal` and
 written in the shared token schema (:mod:`colony.log`): the same format the
-attack archive (Chat 54) and the detector loop (Chat 55) read. The stream is
+attack archive and the detector loop read. The stream is
 reproducible from ``--seed`` and the task mix is even (round-robin), so
 
     python -m colony.agents.generate --count 10000 --seed 0 --out normal.jsonl

@@ -1,7 +1,7 @@
 # Secrets scan — full Git history (2026-12-25)
 
-Full-history secret scan run before the v1.0 release, as part of repo hygiene
-(Chat 02). **No secret values appear in this report** — only the rule, file,
+Full-history secret scan run before the v1.0 release, as part of repo hygiene.
+**No secret values appear in this report** — only the rule, file,
 line and commit that triggered each finding.
 
 ## How it was run

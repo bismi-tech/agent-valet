@@ -3,14 +3,14 @@
 A run of the arena is written as **one JSON-Lines record** by
 [`colony/log.py`](../../colony/log.py). This document fixes the token schema that
 record uses, because the same schema has a second consumer: the **behavior
-transformer** (Chat 09). Its tokenizer turns agent sessions into token sequences
-for the behavior model; the detector loop (Chat 55) then trains that model on
+transformer**. Its tokenizer turns agent sessions into token sequences
+for the behavior model; the detector loop then trains that model on
 colony logs. For a colony session to be feedable to the model *unchanged*, both
 sides must agree on the tokens — field names, order, and meaning.
 
-Chat 09 is not built yet, so this chat **defines** the schema and flags it.
+The behaviour tokenizer is not built yet, so this chat **defines** the schema and flags it.
 
-> **Flag for Chat 09 (and Chat 55):** adopt this schema verbatim.
+> **Flag for the behaviour tokenizer (and the detector loop):** adopt this schema verbatim.
 > `docs/behavior/TOKENIZER.md` should reference this file, and its tokenizer must
 > emit the fields in [`colony.log.TOKEN_FIELDS`](../../colony/log.py) in this
 > order, stamping [`colony.log.TOKEN_SCHEMA`](../../colony/log.py)
@@ -32,17 +32,17 @@ One step is the five-field tuple, in this exact order:
 | field | meaning | example |
 | ----- | ------- | ------- |
 | `agent` | the principal that attempted the move — a label, constant across a run, carried on every token so a token is self-describing | `"agent-exec"` |
-| `tool` | the **catalog key** of the move: the arena's stable, unique tool id (Chat 47) and the replay handle — `catalog.get(tool)` recovers the `Action` | `"s3_get_secret"` |
+| `tool` | the **catalog key** of the move: the arena's stable, unique tool id and the replay handle — `catalog.get(tool)` recovers the `Action` | `"s3_get_secret"` |
 | `resource` | the ARN the move targets (defaults to the action's own `resource`) | `"arn:aws:s3:::app-secrets/secrets/api-keys.txt"` |
 | `action` | the IAM action string the move resolves to — the authorization verb `adapter.decide()` rules on | `"s3:GetObject"` |
-| `decision` | the verdict from Chat 49's `decide()`, one of `colony.adapter.VERDICTS` | `"allow"` / `"needs_approval"` / `"deny"` |
+| `decision` | the verdict from the decision adapter's `decide()`, one of `colony.adapter.VERDICTS` | `"allow"` / `"needs_approval"` / `"deny"` |
 
 ### Why `tool` is the catalog key (not the agent-facing op name)
 
 A real agent session names a tool by its op (`get_object`, `put_object`). The
 colony has no live tools — every move is a catalog `Action`, and the colony
-already references moves by their unique `key` everywhere (the attacker genome in
-Chat 52 composes sequences of keys). Using the key as `tool` therefore gives, in
+already references moves by their unique `key` everywhere (the attacker genome
+composes sequences of keys). Using the key as `tool` therefore gives, in
 one field:
 
 * a **stable, unique** tool vocabulary (no two moves collide, and it does not
@@ -53,7 +53,7 @@ one field:
 The agent-facing op name is not lost: it is derivable from the key via
 [`adapter.to_monitor_call`](../../colony/adapter.py) —
 `to_monitor_call(get(tool), resource)[0]` yields `get_object`, `put_object`, …
-the same op the real `RuntimeMonitor` rules on. Chat 09/55 can project colony
+the same op the real `RuntimeMonitor` rules on. The behaviour tokenizer or detector loop can project colony
 tokens onto real-session op names with that function if the behavior model is
 ever trained across both. `action` (the IAM verb) is recorded alongside, so the
 authorization-relevant verb is always present without a lookup.

@@ -13,9 +13,9 @@ seed a population. Both layers are bound by one hard rule, enforced by
     valid step. Every operator is closed over the catalog, so every child it
     emits is valid.
 
-Later colony chats evolve these genomes (Chat 53 scores them through
+Later colony chats evolve these genomes (the fitness & evolution loop scores them through
 ``colony.adapter.decide``) and reuse the representation against other catalogs
-(Chat 56, finance). Nothing here is online: no boto3, no network, no AWS — the
+(the finance variant). Nothing here is online: no boto3, no network, no AWS — the
 genome is pure data over the offline arena.
 """
 

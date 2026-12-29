@@ -1,9 +1,9 @@
 """Splits, context-window packing, and an optional PyTorch adapter.
 
 This turns a simulator *run* (a manifest plus per-session JSON-Lines files, as
-Chat 08 writes) into the train / validation / test material Chat 10's
-decoder-only transformer consumes, using :mod:`behavior.tokenizer` to encode
-each session.
+the agent session simulator writes) into the train / validation / test material
+the behaviour model's decoder-only transformer consumes, using
+:mod:`behavior.tokenizer` to encode each session.
 
 Three pieces:
 
@@ -18,7 +18,7 @@ Three pieces:
   * **A PyTorch ``Dataset``** (:class:`TorchWindowDataset`). It lives behind an
     **optional import**: this module, its CLI and its tests run with pure Python
     and no torch installed. Only constructing the torch dataset needs torch, so
-    Chat 10 can train while CI stays torch-free.
+    the behaviour model can train while CI stays torch-free.
 
 Run ``python -m behavior.dataset`` to (re)build the committed vocab and stats
 from the fixture; it prints the vocab size, sequence-length stats and split
@@ -45,7 +45,7 @@ from behavior.tokenizer import (
 )
 from src.decisionlog.schema import SCHEMA_VERSION
 
-#: The repo's committed sample run (Chat 08). Full runs live under ``data/``.
+#: The repo's committed sample run (from the agent session simulator). Full runs live under ``data/``.
 FIXTURE_ROOT = Path(__file__).resolve().parent / "sim" / "fixtures"
 #: Where the versioned vocab and the stats report are written / read.
 VOCAB_DIR = Path(__file__).resolve().parent / "vocab"
@@ -56,7 +56,7 @@ SPLIT_SEED = 20240518
 #: split only across val / test (see :func:`split_sessions`).
 DEFAULT_NORMAL_RATIOS = (0.70, 0.15, 0.15)
 #: Default packing window (tokens). Small by LM standards because sessions are
-#: short (tens of tokens); Chat 10 can override.
+#: short (tens of tokens); the behaviour-model trainer can override.
 DEFAULT_BLOCK_SIZE = 128
 
 SPLITS = ("train", "val", "test")
@@ -69,7 +69,7 @@ SPLITS = ("train", "val", "test")
 def load_manifest(root: str | Path = FIXTURE_ROOT) -> dict:
     """Read ``manifest.json`` and gate on the format/schema versions.
 
-    Chat 08 stamps ``sim_version`` (the file layout) and ``schema_version`` (the
+    The agent session simulator stamps ``sim_version`` (the file layout) and ``schema_version`` (the
     decision-log record shape). We refuse data from a version we were not built
     against rather than silently mis-tokenize it.
     """
@@ -322,7 +322,7 @@ def _require_torch():
     except ImportError as exc:  # pragma: no cover - exercised only without torch
         raise ImportError(
             "PyTorch is an optional dependency of agent-valet, used only to train "
-            "the behaviour model (Chat 10). Install it with "
+            "the behaviour model. Install it with "
             "`pip install 'agent-valet[train]'` (or `pip install torch`). The "
             "tokenizer, splits and packing are pure Python and need no torch."
         ) from exc

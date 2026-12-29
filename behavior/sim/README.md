@@ -7,9 +7,9 @@ in-memory fake AWS, and writes the project's real **schema-v1 decision-log
 events** (`src/decisionlog`). Collecting the same data from a live model against
 live AWS is slow, rate-limited and non-reproducible; this is none of those.
 
-- **Chat 08** (this): generate the data.
-- **Chat 09**: tokenize it.
-- **Chat 10**: train a transformer on the tokens.
+- **Agent session simulator** (this): generate the data.
+- **Tokenizer/dataset builder**: tokenize it.
+- **Behaviour transformer**: train a transformer on the tokens.
 
 ## Quick start
 
@@ -89,10 +89,10 @@ decision-log events it produced:
   against [`docs/decision-log-schema.json`](../../../docs/decision-log-schema.json).
   See [`docs/decision-log.md`](../../../docs/decision-log.md) for the fields.
 
-## For chat 09 (the tokenizer)
+## For the tokenizer/dataset builder
 
 Read a session file line by line; each line is a step. For each step, tokenize
-`step["events"]` (the fields `docs/decision-log.md` lists for chats 08/09:
+`step["events"]` (the fields `docs/decision-log.md` lists for the simulator and tokenizer:
 `layer`, `event`, `action`, `decision`, `reason_code`, `taint_source`, `gap_ms`,
 `phase`) and take `step["label"]` (and the session label from the manifest) as
 the target. Gate on `manifest["sim_version"]` (`"1"`) and

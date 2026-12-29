@@ -39,7 +39,7 @@ the audit trail.
 
 ## Status / handoff
 
-- **Depends on Chat 24** for the manager-side shipping/indexing pipeline. The
+- **Depends on the decision-log shipping pipeline** for the manager-side shipping/indexing. The
   agent-side `<localfile>` and the manager-side rules here are ready; wire
-  them into Chat 24's Wazuh deployment.
+  them into that Wazuh deployment.
 - Everything is local and free. No cloud account, no spend.

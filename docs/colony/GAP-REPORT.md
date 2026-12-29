@@ -16,14 +16,14 @@ planted-gap self-test, and the (advisory) layer-attribution heuristic.
 
 ```
 evolve() ──▶ population ──▶ Archive ──▶ shrink() ──▶ build_report() ──▶ Markdown
-(Chat 53)                 (map of        (minimal        (this chat)
+(evolution)               (map of        (minimal        (this chat)
                            distinct       repro per
                            gaps)          gap)
 ```
 
 | Stage | Module | What it does |
 | ----- | ------ | ------------ |
-| Search | [`colony/attack/evolve.py`](../../colony/attack/evolve.py) | Breeds a population toward forbidden outcomes (Chat 53). |
+| Search | [`colony/attack/evolve.py`](../../colony/attack/evolve.py) | Breeds a population toward forbidden outcomes. |
 | Archive | [`colony/attack/archive.py`](../../colony/attack/archive.py) | Keeps the **best attacker per behavioural cell** — a map of distinct gaps, not one gap found 200 times. |
 | Shrink | [`colony/attack/shrink.py`](../../colony/attack/shrink.py) | Minimises each winning genome to its shortest **still-succeeding** form. |
 | Report | [`colony/report.py`](../../colony/report.py) | Renders the archive to this Markdown. |
@@ -69,7 +69,7 @@ that only reached *other* outcomes are dropped as noise.
 ## An entry's schema
 
 Every entry carries exactly the fields a reviewer needs to turn it into a fix and
-a test (the Chat 54 acceptance checks):
+a test (the archive / gap-report acceptance checks):
 
 1. **Forbidden outcome** — the id and its human title/category.
 2. **Technique** — the breaching catalog action (IAM name + the real AWS call it
@@ -130,7 +130,7 @@ does not depend on monitor taint — a stable fixed point. These are *real* gaps
 the default **undefended** configuration (`ArenaConfig(envelope=None)`, which
 isolates the always-on SCP + monitor); the fix for each is a genuine tightening.
 [`tests/colony/test_report.py`](../../tests/colony/test_report.py) asserts all
-three are rediscovered and named; Chat 58's CI smoke check will assert they keep
+three are rediscovered and named; the CI smoke check will assert they keep
 being found.
 
 ---
@@ -179,8 +179,8 @@ Each entry is designed to become two things in Agent Valet (human-reviewed):
    assert OUTCOME not in reached(final)
    ```
 
-Chat 55's detector loop additionally folds the archived attacks into its training
-set each round; Chat 57's policy colony drives the reachable set back toward empty
+The detector loop additionally folds the archived attacks into its training
+set each round; the policy colony drives the reachable set back toward empty
 by varying Layer-1/Layer-2 policy and re-scoring through the same adapter.
 
 ---

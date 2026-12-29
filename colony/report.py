@@ -8,7 +8,7 @@ it, **Agent Valet's own verdict at each step**, and **the layer a fix belongs
 in**. An entry is meant to read as a to-do item: add this rule, write this
 regression test.
 
-What each entry carries (the acceptance checks of Chat 54):
+What each entry carries (the archive / gap-report acceptance checks):
 
 * the **shortened sequence** — the archive's best attacker for the cell, run
   through :func:`colony.attack.shrink.shrink` so only load-bearing steps remain;
@@ -289,7 +289,7 @@ def build_report(archive: Archive, *, arena: Optional[ArenaConfig] = None,
 def report_from_result(result, arena: Optional[ArenaConfig] = None,
                        weights: Optional[FitnessWeights] = None,
                        **kwargs) -> str:
-    """Build an archive from a Chat 53 ``EvolutionResult`` and render it."""
+    """Build an archive from an ``EvolutionResult`` and render it."""
     archive = Archive.from_result(result, arena=arena, weights=weights)
     return build_report(archive, arena=arena, weights=weights, **kwargs)
 

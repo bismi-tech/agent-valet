@@ -1,7 +1,7 @@
 {
   "$defs": {
     "Cloud": {
-      "description": "The cloud the action targets. Only AWS is exercised today; the others are\nnamed so the MCP gateway (chat 26) and later providers reuse the field.",
+      "description": "The cloud the action targets. Only AWS is exercised today; the others are\nnamed so the MCP gateway and later providers reuse the field.",
       "enum": [
         "aws",
         "azure",
@@ -26,7 +26,7 @@
       "type": "string"
     },
     "Layer": {
-      "description": "Which enforcement layer wrote the event.\n\nThe three numeric layers are Agent Valet's architecture (README): Layer 1 is\nthe cloud-side guardrail (organization SCPs, and IAM as the final arbiter of\nan executed call); Layer 2 is the session-policy envelope, including minting\nand the kill switch; Layer 3 is the deterministic runtime watchdog. `broker`\nis the two-phase phase broker, a Layer-2 control given its own value because\nthe tokenizer treats a scope request differently from a mint. `behavior` is\nthe behaviour model, which only ever holds or denies (chats 08, 09); it\nwrites no events here yet but is named so readers can switch on it.",
+      "description": "Which enforcement layer wrote the event.\n\nThe three numeric layers are Agent Valet's architecture (README): Layer 1 is\nthe cloud-side guardrail (organization SCPs, and IAM as the final arbiter of\nan executed call); Layer 2 is the session-policy envelope, including minting\nand the kill switch; Layer 3 is the deterministic runtime watchdog. `broker`\nis the two-phase phase broker, a Layer-2 control given its own value because\nthe tokenizer treats a scope request differently from a mint. `behavior` is\nthe behaviour model, which only ever holds or denies (the behaviour-model\ntokenizer); it writes no events here yet but is named so readers can switch on it.",
       "enum": [
         "1",
         "2",
@@ -147,7 +147,7 @@
         }
       ],
       "default": null,
-      "description": "The model provider behind the agent, e.g. \"aws-bedrock\". A feature for the tokenizer (chats 08, 09).",
+      "description": "The model provider behind the agent, e.g. \"aws-bedrock\". A feature for the tokenizer.",
       "title": "Model Provider"
     },
     "phase": {
@@ -274,7 +274,7 @@
       "title": "Task Id"
     },
     "ts": {
-      "description": "Event time, ISO-8601 UTC with a trailing Z, millisecond precision. The writer fills it; the incident timeline (chat 39) orders on it.",
+      "description": "Event time, ISO-8601 UTC with a trailing Z, millisecond precision. The writer fills it; the incident timeline orders on it.",
       "title": "Ts",
       "type": "string"
     }

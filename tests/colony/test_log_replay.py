@@ -1,7 +1,7 @@
 """Tests for the colony session logger (``colony/log.py``).
 
 The load-bearing claim: a logged run replays to a **byte-identical** final
-``WorldState``. The rest pin the shared token schema (so Chat 09 adopts a fixed
+``WorldState``. The rest pin the shared token schema (so the behaviour tokenizer adopts a fixed
 target), the per-line provenance (seed + Agent Valet code_version), the
 record/replay execution rule, serialization round-trips, and that the logger
 stays offline.
@@ -123,7 +123,7 @@ def test_allowed_read_leaves_state_unchanged_but_is_recorded():
 
 
 # ---------------------------------------------------------------------------
-# The shared token schema (Chat 09 adopts this verbatim)
+# The shared token schema (the behaviour tokenizer adopts this verbatim)
 # ---------------------------------------------------------------------------
 
 def test_token_fields_are_the_five_in_fixed_order():
@@ -178,7 +178,7 @@ def test_agent_valet_code_version_helper_matches_describe():
 
 
 # ---------------------------------------------------------------------------
-# The decide() bridge (Chat 49) records a real verdict and advances the world
+# The decide() bridge (the decision adapter) records a real verdict and advances the world
 # ---------------------------------------------------------------------------
 
 def test_record_decision_logs_a_real_decide_verdict():

@@ -39,7 +39,7 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
-  # The adversarial colony's self-check (Chat 58): a tiny, fixed-seed, offline
+  # The adversarial colony's self-check: a tiny, fixed-seed, offline
   # end-to-end run of the whole pipeline (attacker evolution -> archive -> shrink
   # -> gap report, plus the defender policy colony). It goes red if a planted gap
   # stops being rediscovered or the policy colony stops narrowing — catching a

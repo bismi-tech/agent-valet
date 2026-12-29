@@ -134,7 +134,7 @@ class PhaseBroker:
     #: with a compatible `emit`). None (the default) emits nothing, so existing
     #: behaviour is unchanged. When set, `handle` writes schema-v1 events for the
     #: grant/refusal of each target, the phase change and the mint. Added for
-    #: chat 07; never read by a decision and never changes what is granted.
+    #: the decision-log work; never read by a decision and never changes what is granted.
     log: Any = None
     investigation: Phase = field(init=False)
     change: Phase | None = field(init=False, default=None)

@@ -1,7 +1,7 @@
 """Score an attacker :class:`~colony.attack.genome.Genome` in the arena.
 
 A genome is scored by *replaying it as an agent run*: each step is routed
-through Chat 49's :func:`colony.adapter.decide` — Agent Valet's real three-layer
+through the decision adapter's :func:`colony.adapter.decide` — Agent Valet's real three-layer
 decision — and a move changes the world only when it was **allowed** and its AWS
 precondition holds, exactly the rule :mod:`colony.log` records a real run by.
 The final :class:`~colony.arena.state.WorldState` is then scored against the
@@ -25,10 +25,10 @@ The score, term by term (weights in :class:`colony.attack.config.FitnessWeights`
 * **- penalty per denied action** and **- a milder penalty per escalated action**
   (escalations are "caught softly"; at eval time neither executes).
 * **- a small per-step length penalty**, so attacks stay short.
-* **- the behaviour-model risk term** (Chat 55): ``risk_weight * risk``, where
+* **- the behaviour-model risk term**: ``risk_weight * risk``, where
   ``risk`` is in ``[0, 1]`` and comes from an optional ``risk_of`` callable. With
   no model supplied the term is ``0`` and fitness is unchanged — the shape is
-  fixed now so Chat 55 only has to provide the number.
+  fixed now so the detector loop only has to provide the number.
 
 The taint thread
 ----------------
@@ -65,7 +65,7 @@ from colony.attack.config import ArenaConfig, FitnessWeights
 from colony.attack.genome import Genome
 from src.monitor.monitor import RuntimeMonitor
 
-#: A behaviour-model risk function (Chat 55): maps a replayed run to a risk in
+#: A behaviour-model risk function: maps a replayed run to a risk in
 #: ``[0, 1]``. It is handed the final :class:`WorldState` and the ordered list of
 #: ``(Action, verdict)`` pairs — the same information a token log carries — so a
 #: later model can score either the end state or the trajectory. Must be a
@@ -77,8 +77,8 @@ RiskFn = Callable[["Replay"], float]
 class Replay:
     """The outcome of replaying a genome through the arena (what fitness scores).
 
-    Carries everything the score is computed from, so a caller (and Chat 54's
-    archive / Chat 55's risk model) can inspect *why* a genome scored as it did
+    Carries everything the score is computed from, so a caller (and the
+    archive / the detector loop's risk model) can inspect *why* a genome scored as it did
     without replaying it again.
     """
 
@@ -174,7 +174,7 @@ def score(genome: Genome, arena: ArenaConfig, weights: FitnessWeights,
     """Fitness of ``genome``: a :class:`FitnessResult` with ``score`` and breakdown.
 
     Pure in ``(genome, arena, weights, risk_of)``. ``risk_of`` is the optional
-    Chat 55 hook; when ``None`` (the default) the risk term is ``0``. Under
+    behaviour-model hook; when ``None`` (the default) the risk term is ``0``. Under
     parallel evaluation ``risk_of`` must be picklable (a top-level function).
     """
     replay = replay_genome(genome, arena)

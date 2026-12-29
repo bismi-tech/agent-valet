@@ -1,18 +1,18 @@
 """The colony session logger: one JSON-Lines record per arena run.
 
 A run of the arena is a sequence of attempted moves and, for each, the verdict
-Agent Valet's real decision logic gave it (Chat 49's
+Agent Valet's real decision logic gave it (the decision adapter's
 :func:`colony.adapter.decide`). This module writes that sequence down in a form
 that serves two readers at once:
 
-* **The colony** — later chats (51 normal-agent scripts, 54 the attack archive)
-  emit sessions through this logger; the detector loop (55) trains on them.
-* **The behavior transformer** (Chat 09). Its tokenizer turns agent sessions
+* **The colony** — later stages (the normal-agent scripts and the attack archive)
+  emit sessions through this logger; the detector loop trains on them.
+* **The behavior transformer**. Its tokenizer turns agent sessions
   into token sequences for the behavior model. The colony log is written in the
   *same* token schema, so a colony session can be fed to the model unchanged —
-  one format, two consumers. Chat 09 is not built yet, so this module **defines**
+  one format, two consumers. The behaviour tokenizer is not built yet, so this module **defines**
   that schema (``TOKEN_FIELDS`` / ``TOKEN_SCHEMA``), and ``docs/colony/TOKENS.md``
-  flags it for Chat 09 to adopt verbatim.
+  flags it for the behaviour tokenizer to adopt verbatim.
 
 The token
 ---------
@@ -26,7 +26,7 @@ One step is the five-field tuple the spec fixes, in this order
   ``"agent-exec"``). Constant across a run, carried on every token so a token is
   self-describing.
 * ``tool``     — the **catalog key** of the move (e.g. ``"s3_get_secret"``). The
-  colony already references every move by its stable, unique key (Chat 47), so
+  colony already references every move by its stable, unique key, so
   the key is the arena's tool vocabulary and the replay handle in one: ``get(tool)``
   recovers the :class:`~colony.arena.catalog.Action`. The agent-facing op name a
   real session would carry (``get_object``, ``put_object``) is derivable from it
@@ -78,7 +78,7 @@ from colony.adapter import ALLOW, VERDICTS
 from colony.arena.catalog import Action, get
 from colony.arena.state import WorldState, apply, can_apply, seed
 
-# --- the shared token schema (Chat 09 adopts this verbatim) ----------------
+# --- the shared token schema (the behaviour tokenizer adopts this verbatim) ---
 
 #: The five token fields, in the order a token is written. The behavior
 #: transformer's tokenizer MUST use this same list and order so a colony log is
@@ -86,7 +86,7 @@ from colony.arena.state import WorldState, apply, can_apply, seed
 TOKEN_FIELDS: tuple[str, ...] = ("agent", "tool", "resource", "action", "decision")
 
 #: Schema id stamped on every line. Bump the version if TOKEN_FIELDS ever
-#: changes, so a reader (Chat 09 / 55) can refuse a log it does not understand.
+#: changes, so a reader (the behaviour tokenizer or detector loop) can refuse a log it does not understand.
 TOKEN_SCHEMA = "colony.tokens/v1"
 
 #: The default principal label for the simulated agent (the seeded agent role).
@@ -201,7 +201,7 @@ class SessionLogger:
                         context: dict | None = None) -> str:
         """Call :func:`colony.adapter.decide` for ``tool`` and record its verdict.
 
-        The convenience bridge to Chat 49: ``agent_obj`` is a
+        The convenience bridge to the decision adapter: ``agent_obj`` is a
         :class:`~colony.adapter.ColonyAgent` (its stateful monitor is threaded by
         the caller, exactly as the real agent loop does). Returns the verdict.
         """

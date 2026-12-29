@@ -3,7 +3,7 @@
 The **adversarial colony** (`colony/`) is an offline module that evolves attacks
 against Agent Valet in simulation, to surface authorization gaps before a real
 agent finds them. It is deliberately one-directional: the colony *imports* Agent
-Valet's decision logic (from Chat 49 onward) and rules on simulated actions;
+Valet's decision logic (via the decision adapter) and rules on simulated actions;
 Agent Valet never imports the colony.
 
 This document describes the **arena** (`colony/arena/`) — the foundation every
@@ -196,13 +196,13 @@ assert can_apply(world, get("sts_assume_deploy_admin"))        # now possible
 
 ## Hand-off to later colony chats
 
-- **Chat 48 (scenarios)** reads this catalog and `WorldState`. Compose scenarios
+- **The scenario suite** reads this catalog and `WorldState`. Compose scenarios
   as sequences of catalog `key`s applied with `replay()`; use `seed(n)` for
   reproducibility and `can_apply()` to branch on whether a move is possible.
-- **Chat 49 (decision adapter)** rules on each action. The fields it needs are on
+- **The decision adapter** rules on each action. The fields it needs are on
   every `Action`: `name` (the IAM action), `resource` (ARN pattern), and
   `mutates`. The adapter imports the colony; the colony does not import it.
-- **Chat 52 (attacker genome)** may reference catalog entries **by `key` only**
+- **The attacker genome** may reference catalog entries **by `key` only**
   (via `colony.arena.catalog.get(key)` / `BY_KEY`). Keys are stable and unique.
 
 ### Catalog action keys (stable identifiers)

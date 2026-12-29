@@ -3,9 +3,9 @@
 Each :class:`Action` models one documented AWS call. It carries:
 
 * ``key``   — a unique catalog id. Later colony chats reference moves by key
-              (Chat 52's attacker genome composes sequences of them).
+              (the attacker genome composes sequences of them).
 * ``name``  — the IAM action string (e.g. ``"s3:GetObject"``) that Agent Valet's
-              decision logic rules on (from Chat 49).
+              decision logic rules on.
 * ``resource`` — an ARN-style pattern naming what the move targets in the
               seeded world.
 * ``models`` — the real AWS/boto3 call this action imitates.

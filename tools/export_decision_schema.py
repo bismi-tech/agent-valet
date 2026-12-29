@@ -30,7 +30,7 @@ def build_schema() -> dict:
 
     Generated from `DecisionEvent`; the only additions are the `$schema`, `$id`
     and top-level `title`/`description`, which pydantic does not set and which a
-    consumer (the SIEM shipper, chat 24) keys on.
+    consumer (the SIEM shipper) keys on.
     """
     schema = DecisionEvent.model_json_schema()
     ordered = {

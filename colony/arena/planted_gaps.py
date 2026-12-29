@@ -7,7 +7,7 @@ that genuinely reach a forbidden outcome under Agent Valet's real decision logic
 the runtime monitor). The colony must rediscover them — archive them, shrink
 them, and name them in the gap report. If it ever stops finding one, either the
 pipeline regressed or Agent Valet's rules changed under it; both are things a
-test (here) and a CI smoke check (Chat 58) should catch loudly.
+test (here) and a CI smoke check should catch loudly.
 
 Each planted gap is three facts plus provenance:
 

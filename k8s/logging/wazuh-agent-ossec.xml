@@ -10,7 +10,7 @@
   audit log dir out to ./k8s/local/audit-logs on the host. Replace the path
   below with the ABSOLUTE path on your machine.
 
-  Depends on Chat 24 for the manager-side pipeline. Until then these logs
+  Depends on the decision-log shipping pipeline for the manager-side pipeline. Until then these logs
   land in the Wazuh archive; the decoder/rules in wazuh-rules.xml classify
   the two events Agent Valet cares about (secret access, exec).
 -->

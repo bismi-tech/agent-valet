@@ -1,4 +1,4 @@
-"""The behaviour-model tokenizer and dataset builder (chat 09).
+"""The behaviour-model tokenizer and dataset builder.
 
 Offline, like the rest of the suite: these tests read the committed simulator
 fixture and the code under test, make no AWS call, start no model client, and do

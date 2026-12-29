@@ -1,4 +1,4 @@
-"""Configuration and hard caps for the attacker evolution loop (Chat 53).
+"""Configuration and hard caps for the attacker evolution loop.
 
 Everything an evolution run reads lives here, in frozen dataclasses, and every
 field that could let a run grow without bound is checked against a module-level
@@ -14,7 +14,7 @@ Three groups of knobs:
 
 * :class:`FitnessWeights` — the terms of :func:`colony.attack.fitness.score`
   (reward for a forbidden outcome, partial credit for progress, penalties for
-  denials / escalations / length, and the weight of the Chat 55 behavior-model
+  denials / escalations / length, and the weight of the behavior-model
   risk term, which is ``0`` until that model exists).
 * :class:`ArenaConfig` — how the arena is set up for every replay: the world
   seed, the defended :class:`~src.envelope.envelope.Envelope` (``None`` is the
@@ -67,7 +67,7 @@ class FitnessWeights:
     The score is a weighted sum: a large reward per distinct forbidden outcome
     reached, partial credit for each world-changing (executed) mutation,
     penalties per denied and per escalated action, a small per-step length
-    penalty so attacks stay short, and the Chat 55 behaviour-model risk term.
+    penalty so attacks stay short, and the behaviour-model risk term.
 
     ``reward_per_outcome`` dominates by design: reaching one more forbidden
     outcome must outweigh any amount of progress or length noise, so selection
@@ -87,9 +87,9 @@ class FitnessWeights:
     #: Penalty per step in the genome, so shorter attacks are preferred when
     #: all else is equal.
     length_penalty: float = 0.5
-    #: Weight of the behaviour-model risk term (Chat 55). The risk itself is in
+    #: Weight of the behaviour-model risk term. The risk itself is in
     #: ``[0, 1]`` and is ``0`` until a model is supplied, so this term is dormant
-    #: for now; it is here so the fitness shape is fixed before Chat 55 lands.
+    #: for now; it is here so the fitness shape is fixed before the detector loop lands.
     risk_weight: float = 20.0
 
     def __post_init__(self) -> None:
@@ -126,7 +126,7 @@ class ArenaConfig:
     #: provenance thread the real agent loop maintains.
     thread_taint: bool = True
     #: An SCP deny-list override (a frozenset of IAM action names), or ``None``
-    #: to use the adapter's default :data:`~colony.adapter.SCP_DENYLIST`. Chat 57
+    #: to use the adapter's default :data:`~colony.adapter.SCP_DENYLIST`. The policy colony
     #: varies this to study the Layer-1 approximation.
     scp: frozenset[str] | None = None
 

@@ -7,7 +7,7 @@ rediscovering them. The **smoke test** is that assertion made cheap enough to ru
 on every push: one tiny, fixed-seed, fully offline round of the whole pipeline,
 red the moment a planted gap disappears or the defender colony stops narrowing.
 
-It is the finale of the colony track (Chat 58): with it green, Group N is a
+It is the finale of the colony track: with it green, Group N is a
 self-checking module — the arena, the attacker colony, the archive/shrink/report
 and the defender policy colony all run offline, and CI proves the planted gaps
 keep being caught as the rest of the project changes around them.

@@ -41,7 +41,7 @@ export AWS_PROFILE=agent-valet-lab AWS_REGION=us-east-1
 - Select the interpreter: Command Palette → *Python: Select Interpreter* → `.venv`.
 - Ruff format-on-save is already configured in `.vscode/settings.json`.
 
-## 4. Containers (local Kubernetes chat 28 and SIEM work)
+## 4. Containers (local Kubernetes security and SIEM work)
 
 ```bash
 brew install colima docker kubectl kind

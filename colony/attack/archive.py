@@ -1,6 +1,6 @@
 """A quality-diversity archive of distinct successful attacks (MAP-Elites).
 
-The evolution loop (Chat 53) breeds a whole population toward forbidden
+The evolution loop breeds a whole population toward forbidden
 outcomes, but a population is the wrong thing to hand a human: it is the *same*
 breach found forty times, with forty slightly different sequences. What a
 security review needs is a **map of distinct gaps** — one best exemplar per kind
@@ -292,7 +292,7 @@ class Archive:
     @classmethod
     def from_result(cls, result, arena: Optional[ArenaConfig] = None,
                     weights: Optional[FitnessWeights] = None) -> "Archive":
-        """Build an archive from a Chat 53 :class:`~colony.attack.evolve.EvolutionResult`.
+        """Build an archive from a :class:`~colony.attack.evolve.EvolutionResult`.
 
         Consumes ``result.population`` (which already includes the best genome).
         ``arena`` defaults to the undefended :class:`ArenaConfig` the evolution

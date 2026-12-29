@@ -35,7 +35,7 @@ security control is that it is auditable end to end.
                                          │
                       planted gaps (colony/arena/planted_gaps.py)
                                          │
-                       smoke test + CI  (colony/smoke.py)  ← this is Chat 58
+                       smoke test + CI  (colony/smoke.py)  ← the CI smoke test
 ```
 
 ## Where to read more

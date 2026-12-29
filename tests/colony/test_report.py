@@ -1,6 +1,6 @@
 """The colony's product: the archive, the shrinker, and the gap report.
 
-The headline acceptance check (Chat 54): the three *planted* gaps — known,
+The headline acceptance check (the archive / gap report): the three *planted* gaps — known,
 deliberately-reachable outcomes — are rediscovered by the pipeline and named in
 the gap report, each with its shortened sequence, the forbidden outcome, and
 Agent Valet's per-step decision. The rest pin the pieces: the archive keeps one
@@ -51,7 +51,7 @@ def g(*keys: str) -> Genome:
 def test_planted_gaps_reach_their_outcome():
     """Each planted attack really reaches its outcome under Agent Valet's rules.
 
-    This is the fixed point Chat 58's CI smoke check guards: if a rule change
+    This is the fixed point the CI smoke check guards: if a rule change
     makes one unreachable, this fails loudly rather than the colony quietly
     finding nothing."""
     for pg in PLANTED_GAPS:
@@ -274,7 +274,7 @@ def test_recommend_layer_known_and_default():
 
 
 # ===========================================================================
-# Integration with the Chat 53 evolution loop.
+# Integration with the evolution loop.
 # ===========================================================================
 
 

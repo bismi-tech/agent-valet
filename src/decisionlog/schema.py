@@ -5,10 +5,10 @@ holding cloud credentials may take an action. This module defines the single,
 versioned record those decisions are written as, so every later reader parses
 one shape instead of each layer's own:
 
-    chats 08, 09  behaviour-model tokenizer   read every field as features
-    chat 24       SIEM shipper                maps fields to ECS and ships them
-    chat 26       MCP gateway                 emits the same record at the edge
-    chat 39       incident timeline           orders events by `ts`/`gap_ms`
+    behaviour-model tokenizer   reads every field as features
+    SIEM shipper                maps fields to ECS and ships them
+    MCP gateway                 emits the same record at the edge
+    incident timeline           orders events by `ts`/`gap_ms`
 
 `docs/decision-log.md` is the field reference and names which of those chats
 reads each field. The exported JSON Schema (`docs/decision-log-schema.json`) is
@@ -52,8 +52,8 @@ class Layer(str, Enum):
     and the kill switch; Layer 3 is the deterministic runtime watchdog. `broker`
     is the two-phase phase broker, a Layer-2 control given its own value because
     the tokenizer treats a scope request differently from a mint. `behavior` is
-    the behaviour model, which only ever holds or denies (chats 08, 09); it
-    writes no events here yet but is named so readers can switch on it.
+    the behaviour model, which only ever holds or denies (the behaviour-model
+    tokenizer); it writes no events here yet but is named so readers can switch on it.
     """
 
     CLOUD = "1"
@@ -84,7 +84,7 @@ class Event(str, Enum):
 
 class Cloud(str, Enum):
     """The cloud the action targets. Only AWS is exercised today; the others are
-    named so the MCP gateway (chat 26) and later providers reuse the field."""
+    named so the MCP gateway and later providers reuse the field."""
 
     AWS = "aws"
     AZURE = "azure"
@@ -121,7 +121,7 @@ class DecisionEvent(BaseModel):
     ts: str = Field(
         description="Event time, ISO-8601 UTC with a trailing Z, millisecond "
                     "precision. The writer fills it; the incident timeline "
-                    "(chat 39) orders on it.")
+                    "orders on it.")
     layer: Layer = Field(description="The enforcement layer that wrote the event.")
     event: Event = Field(description="The kind of record (see Event).")
 
@@ -135,7 +135,7 @@ class DecisionEvent(BaseModel):
         default=None, description="Stable id of the agent identity holding the credentials.")
     model_provider: str | None = Field(
         default=None, description="The model provider behind the agent, e.g. "
-                                  "\"aws-bedrock\". A feature for the tokenizer (chats 08, 09).")
+                                  "\"aws-bedrock\". A feature for the tokenizer.")
 
     # -- the action ------------------------------------------------------------
     cloud: Cloud | None = Field(

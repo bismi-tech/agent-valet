@@ -4,13 +4,13 @@ Agent Valet's three deterministic layers decide whether an agent *may* take each
 action. The behaviour model (Group B) is a fourth, *learned* layer: it reads the
 whole **sequence** of a session's authorized actions and holds or denies a run
 that looks wrong even though every single call was allowed — the confused-deputy
-case. To train it (Chat 10), each session must become a sequence of integer
+case. To train it, each session must become a sequence of integer
 tokens. This document fixes that token design.
 
 - **Encoder / decoder:** [`behavior/tokenizer.py`](../../behavior/tokenizer.py).
 - **Splits, packing, PyTorch adapter:** [`behavior/dataset.py`](../../behavior/dataset.py).
 - **Input:** the simulator's labelled, schema-v1 decision-log sessions
-  ([`behavior/sim/`](../../behavior/sim/README.md), Chat 08).
+  ([`behavior/sim/`](../../behavior/sim/README.md)).
 - **The record shape it reads:** [`docs/decision-log.md`](../decision-log.md).
 - **Saved vocab + stats:** [`behavior/vocab/`](../../behavior/vocab/) —
   `behavior.tokens.v1.json` and `stats.json`.
@@ -216,7 +216,7 @@ The trailing partial window is dropped by default, or padded with `<pad>`.
 - `behavior.tokenizer.VOCAB_VERSION = "behavior.tokens/v1"` is stamped on every
   saved vocab and every stats report. Bump it on any change that would make an
   old sequence decode differently (field list/order, gap bucketing, a renamed
-  special). Chat 18 will mint `behavior.tokens/v2` for payment sessions.
+  special). The payment-session behaviour model will mint `behavior.tokens/v2` for payment sessions.
 - [`behavior/vocab/behavior.tokens.v1.json`](../../behavior/vocab/behavior.tokens.v1.json)
   — the vocab: the id→token list (index = id) plus the full field order, gap
   bounds and special tokens, so it decodes standalone.
@@ -240,7 +240,7 @@ full run instead of the fixture.
 ## Relationship to the colony token schema
 
 The adversarial colony (Group N) defined [`colony.tokens/v1`](../colony/TOKENS.md)
-— the tuple `(agent, tool, resource, action, decision)` — and **flagged Chat 09
+— the tuple `(agent, tool, resource, action, decision)` — and **flagged the behaviour tokenizer
 to adopt the same design** so the behaviour model could one day train across both
 the real decision log and colony arena logs. This tokenizer keeps that design's
 spine (an ordered, field-named tuple per step; `agent` as context) and diverges
@@ -261,7 +261,7 @@ Because this schema changes the meaning of `resource` and adds fields, it is a
 schemas ever diverge, bump the version so a reader can refuse a log it does not
 understand"). The saved vocab records `colony_schema_ref: colony.tokens/v1` as
 the design it is aligned to — provenance, not a compatibility promise. A future
-cross-source training run (Chat 55) can project colony tokens onto this schema
+cross-source training run (the detector loop) can project colony tokens onto this schema
 with the colony's `to_monitor_call` for `action` and by substituting
 `resource_type` for `resource`.
 
@@ -269,7 +269,7 @@ with the colony's `to_monitor_call` for `action` and by substituting
 
 ## Hand-off
 
-- **Chat 10 (train).** Build the dataset with
+- **Training the behaviour transformer.** Build the dataset with
   `behavior.dataset.build_dataset(root)`; it returns per-split session sequences
   and packed windows, and a `Tokenizer` (reuse the committed vocab by passing
   `tokenizer=Tokenizer.load(...)`). Wrap a split's windows in
@@ -279,5 +279,5 @@ with the colony's `to_monitor_call` for `action` and by substituting
   'agent-valet[train]'`. Train on `train`, early-stop / threshold on `val`,
   report on `test`; the model learns `normal` and should score the held-out
   attacks as anomalous.
-- **Chat 18 (payments).** Reuse this tokenizer; mint `behavior.tokens/v2` for the
+- **Payment-session model.** Reuse this tokenizer; mint `behavior.tokens/v2` for the
   new payment fields rather than overloading v1.

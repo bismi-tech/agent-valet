@@ -1,4 +1,4 @@
-"""The evolution loop's load-bearing guarantees (Chat 53).
+"""The evolution loop's load-bearing guarantees.
 
 Four properties the colony report and the chat spec demand, each pinned here:
 
@@ -42,7 +42,7 @@ from colony.attack.fitness import replay_genome, score
 from colony.attack.genome import Genome, Step
 
 
-# A module-level risk function so it is picklable (the Chat 55 hook contract).
+# A module-level risk function so it is picklable (the behaviour-model hook contract).
 def _constant_risk(_replay) -> float:
     return 0.5
 

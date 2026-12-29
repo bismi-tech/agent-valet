@@ -1,7 +1,7 @@
 # Kubernetes security practice cluster
 
 A free, local Kubernetes lab that rehearses the controls Agent Valet needs on
-EKS (Chat 29 reuses these policies there). Everything here runs on **kind** or
+EKS (the EKS per-task service-accounts work reuses these policies there). Everything here runs on **kind** or
 **minikube** — **no cloud account and no spend**.
 
 What it sets up:
@@ -126,5 +126,5 @@ Built and verified **offline** (no cluster was available in the build
 environment): manifests, policies, Falco rules, audit config, scripts, and the
 two pytest suites. The live acceptance checks — pods actually rejected on a
 running cluster, a real Falco alert, saved kube-bench/Trivy counts, and audit
-logs visible in Wazuh (Chat 24) — still need a live kind/minikube cluster with
+logs visible in Wazuh (the decision-log shipping pipeline) — still need a live kind/minikube cluster with
 the tools installed. See the PR body for the exact commands.

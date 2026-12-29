@@ -3,7 +3,8 @@
 
 Required everywhere: Python >= 3.11 and git.
 Optional (warn only): aws and terraform for Cloud chats; an NVIDIA GPU with a
-CUDA build of PyTorch for the Windows training chats (10, 11, 18).
+CUDA build of PyTorch for the Windows training stages (the behaviour transformer,
+the baselines/threshold eval, and the payment-session model).
 
 Usage:
     python scripts/check_env.py              # auto-detect role from the OS
