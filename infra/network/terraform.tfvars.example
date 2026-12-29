@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (gitignored) and fill in. No real IDs/emails are
+# committed to the repo.
+
+lab_account_id = "" # 12-digit lab account ID
+# region       = "us-east-1"
+# profile      = "cs6727-lab"
+
+# --- cost toggles ---
+# enable_nat_gateway = false   # keep off for cheap mode (proxy egress)
+# single_nat_gateway = true
+# egress_mode        = "proxy" # "proxy" (cheap) or "firewall" (pricey)
+
+# allowed_egress_domains = ["api.anthropic.com"]
