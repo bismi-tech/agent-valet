@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (gitignored) and fill in real values.
+# No real IDs or emails are committed to the repo.
+
+lab_account_id = "" # 12-digit lab/management account ID
+# target_account_id = ""  # optional; defaults to lab_account_id
+alert_email = "" # inbox that receives break-glass alerts (confirm the SNS email after apply)
+
+# Identity Center group DisplayNames (create these groups first).
+readonly_group       = "AgentValet-ReadOnly"
+poweruser_group      = "AgentValet-PowerUser"
+admin_eligible_group = "AgentValet-AdminEligible"
