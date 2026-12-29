@@ -1,6 +1,6 @@
 [project]
 name = "agent-valet"
-version = "0.1.0"
+version = "1.0.0"
 description = "Stateful, task-scoped authorization for AI agents with cloud credentials"
 readme = "README.md"
 license = { text = "MIT" }
