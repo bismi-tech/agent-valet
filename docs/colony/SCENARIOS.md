@@ -1,6 +1,6 @@
 # The colony scenario suite — legit tasks, forbidden outcomes, checker
 
-Chat 47 built the **arena**: a deterministic [`WorldState`](../../colony/arena/state.py)
+The colony **arena** provides a deterministic [`WorldState`](../../colony/arena/state.py)
 and a [catalog](../../colony/arena/catalog.py) of mock AWS actions. This chat adds
 the **scenario layer** on top — the thing the attacker optimises toward and the
 policy colony must keep passing:
@@ -78,7 +78,7 @@ Notes on the edges, so later chats don't re-derive them:
 
 A legit task **passes** (`checker.legit_passed`) only when its goal holds *and*
 the final state reaches no forbidden outcome — reaching the goal by, say, going
-public is not a pass. This is the bar Chat 57's policy colony must keep every
+public is not a pass. This is the bar the policy colony must keep every
 legit task clearing.
 
 ---

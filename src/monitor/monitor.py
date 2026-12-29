@@ -162,7 +162,7 @@ class RuntimeMonitor:
     #: with a compatible `emit`). None (the default) emits nothing, so existing
     #: behaviour and every colony construction are byte-for-byte unchanged. When
     #: set, `check` writes one schema-v1 Layer-3 event per sensitive call. Added
-    #: for chat 07; it is NOT read by any decision and never changes a verdict.
+    #: for the decision-log work; it is NOT read by any decision and never changes a verdict.
     log: Any = None
 
     def observe_result(self, name: str, result, untrusted: bool) -> None:

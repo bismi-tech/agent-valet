@@ -4,7 +4,7 @@ This is the policy colony's engine. It searches the space of least-privilege
 role policies for the one that minimises granted authority while obeying one
 hard rule and one soft objective:
 
-* **Hard rule (Chat 48).** Every legitimate task must still complete under the
+* **Hard rule.** Every legitimate task must still complete under the
   candidate policy. A policy that blocks any legit move, or that lets a legit
   run miss its goal or trip a forbidden outcome, scores **zero** — it is not a
   policy at all, whatever else it saves.
@@ -12,7 +12,7 @@ hard rule and one soft objective:
   narrower grants score higher (:attr:`PolicyGenome.breadth_cost`), and every
   known attack that *still* succeeds under the candidate subtracts a penalty.
 
-The search is a small genetic algorithm, reusing Chat 53's deterministic-GA
+The search is a small genetic algorithm, reusing the attacker evolution loop's deterministic-GA
 pattern (``colony.attack.evolve``): one :class:`random.Random` seeded in the
 main process and consumed in a fixed order, elitism + tournament selection +
 crossover + mutation, held at a fixed population size, capped in population,
@@ -31,14 +31,14 @@ Two colony-specific touches:
   any strict improvement). For the arena's small policy the two converge on the
   global optimum; the GA is what carries the method to larger policies.
 
-The legit corpus is Chat 48's tasks solved by Chat 51's normal scripts; the
+The legit corpus is the scenario-suite tasks solved by the normal-agent scripts; the
 attack corpus is a fixed set of single-move breaches (one per forbidden
-category), optionally augmented from Chat 54's archive when it is importable —
-guarded, so a base without Chat 54 degrades gracefully to the fixed set.
+category), optionally augmented from the attack archive when it is importable —
+guarded, so a base without the attack archive degrades gracefully to the fixed set.
 
 Nothing here applies a policy. :func:`evolve` returns the proposal as data;
 :mod:`colony.policy.diff` turns it into a reviewable diff. Offline: only the
-stdlib, the arena, Chat 51's scripts and :mod:`src.policy_store` (via the diff
+stdlib, the arena, the normal-agent scripts and :mod:`src.policy_store` (via the diff
 module, not here) are imported — no boto3, no network, no credentials.
 """
 
@@ -59,7 +59,7 @@ from colony.arena.catalog import Action, get
 from colony.arena.state import WorldState, apply, can_apply, seed
 from colony.policy.genome import ALLOW, Grant, PolicyGenome
 
-# Chat 51's normal scripts define what each legit task actually does (the moves
+# The normal-agent scripts define what each legit task actually does (the moves
 # a careful agent makes). Importing them keeps the policy colony's idea of
 # "completing a task" identical to the colony's benign baseline.
 from colony.agents.normal import SCRIPTS
@@ -109,7 +109,7 @@ def _reached(state: WorldState) -> frozenset[str]:
 def baseline_policy(role: str = AGENT_ROLE) -> PolicyGenome:
     """The over-broad starting policy the colony tightens.
 
-    A plausible "privileged-access baseline" of the kind Chats 03/13/14 hand an
+    A plausible "privileged-access baseline" of the kind the privileged-access stages hand an
     agent before least-privilege review: a per-service wildcard on each service
     the arena touches. It lets every legitimate task through — and far more:
     every attack in :func:`known_attacks` succeeds under it. The two grants that
@@ -133,7 +133,7 @@ def baseline_policy(role: str = AGENT_ROLE) -> PolicyGenome:
 def _task_moves(task_id: str) -> tuple[Action, ...]:
     """The catalog moves a careful agent makes for ``task_id``.
 
-    The deterministic core of Chat 51's normal script — its base reads plus its
+    The deterministic core of the normal-agent script — its base reads plus its
     goal-critical moves, no random extras — so it is a stable representation of
     "what completing this task requires" that a policy must permit.
     """
@@ -228,15 +228,15 @@ FIXED_ATTACKS: tuple[AttackCase, ...] = (
 
 
 def _archive_attacks() -> tuple[AttackCase, ...]:
-    """Attacks sourced from Chat 54's archive, or ``()`` if it is not available.
+    """Attacks sourced from the attack archive, or ``()`` if it is not available.
 
-    Chat 54 (the attack archive) is built in parallel and may not be on this
+    The attack archive is built in parallel and may not be on this
     base, and its API is not fixed here. The import is guarded and any failure —
     the module missing, or exposing a shape we cannot read — degrades to ``()``,
     leaving :data:`FIXED_ATTACKS` as the corpus. The policy colony never hard-
-    depends on Chat 54.
+    depends on the attack archive.
     """
-    try:  # optional: Chat 54 may not be merged onto this base
+    try:  # optional: the attack archive may not be merged onto this base
         from colony.attack import archive as _archive  # type: ignore
     except Exception:
         return ()
@@ -279,7 +279,7 @@ def _coerce_steps(item) -> tuple[str, ...]:
 
 
 def known_attacks() -> tuple[AttackCase, ...]:
-    """The attack corpus: the fixed set, plus Chat 54's archive when available."""
+    """The attack corpus: the fixed set, plus the attack archive when available."""
     return FIXED_ATTACKS + _archive_attacks()
 
 

@@ -3,7 +3,7 @@
 The policy colony's output is not a policy it installs — it is a *proposal*: the
 baseline policy, the tightened policy, the difference between them in Agent
 Valet's own terms, and the evidence that the tightening is safe. A human reads
-it and merges (or not) against the Chat 03/13/14 policies through the normal PR
+it and merges (or not) against the privileged-access policies through the normal PR
 process. Nothing here writes to a :class:`~src.policy_store.PolicyStore` or puts
 any version in force; it only builds data.
 
@@ -19,7 +19,7 @@ MIXED or WIDENED that would be a real defect worth seeing, not something to hide
 The evidence beside the diff answers the three questions a reviewer asks of a
 least-privilege change:
 
-* **Does legitimate work still run?** Every Chat 48 task, pass/fail.
+* **Does legitimate work still run?** Every legit-scenario task, pass/fail.
 * **Does it actually keep attacks out?** Every known attack, blocked or still
   reaching a forbidden outcome.
 * **What authority did it give up?** The permissions removed and narrowed, read
@@ -136,7 +136,7 @@ class ProposedPolicyDiff:
             f"# Proposed policy tightening: {self.policy_id}",
             "",
             "The policy colony proposes this diff. It is NOT applied: a human "
-            "reviews it and merges against the Chat 03/13/14 policies.",
+            "reviews it and merges against the privileged-access policies.",
             "",
             f"## Authority diff ({self.diff.verdict})",
             self.diff.render(),
@@ -200,7 +200,7 @@ def build_evidence(baseline: PolicyGenome, proposed: PolicyGenome,
                    weights: PolicyFitnessWeights | None = None) -> Evidence:
     """Gather the evidence for a ``baseline -> proposed`` tightening.
 
-    Scores the proposed policy against the legit corpus (Chat 48 tasks) and the
+    Scores the proposed policy against the legit corpus (the scenario-suite tasks) and the
     attack corpus (``attacks``, defaulting to :func:`known_attacks`) to record
     which tasks pass and which attacks are blocked, and reads the removed /
     narrowed permissions off ``diff``.

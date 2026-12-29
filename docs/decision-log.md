@@ -83,7 +83,7 @@ additive** — it never changes a decision, and a layer with no writer
   here is a Layer-1/IAM refusal; other codes are operational failures, not a
   security decision.
 
-`behavior` is reserved for the behaviour model (chats 08, 09), which only ever
+`behavior` is reserved for the behaviour model (the behaviour-model tokenizer), which only ever
 holds or denies; it writes no events here yet.
 
 ## Provenance safety

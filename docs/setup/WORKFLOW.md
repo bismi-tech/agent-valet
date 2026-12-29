@@ -1,13 +1,13 @@
 # Build workflow — running the chats across two machines
 
 The build plan lives in the **private** repo `agent-valet-dev` under
-`context/build-chats/`. You *read* a chat from there and *build* here, in the
-**public** `agent-valet` repo. Never copy the `build-chats/` folder into this
+`context/build-plan/`. You *read* a chat from there and *build* here, in the
+**public** `agent-valet` repo. Never copy the `build-plan/` folder into this
 public repo.
 
 ## Picking a chat
 
-1. Open `context/build-chats/INDEX.md` (private repo). Pick the lowest-numbered
+1. Open `context/build-plan/INDEX.md` (private repo). Pick the lowest-numbered
    chat whose dependencies are all marked **done**.
 2. Check the chat's **Machine** tag, and run `python scripts/check_env.py` on
    that machine first.

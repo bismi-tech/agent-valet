@@ -1,4 +1,4 @@
-"""The agent session simulator (chat 08).
+"""The agent session simulator.
 
 Runs scripted agents through Agent Valet's real broker and monitor against an
 in-memory fake AWS, emitting real schema-v1 decision-log events labelled

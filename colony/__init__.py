@@ -2,7 +2,7 @@
 Valet in simulation, to find authorization gaps before a real agent does.
 
 The colony is deliberately one-directional. It *imports* Agent Valet's decision
-logic (from Chat 49 on) and rules on simulated actions; Agent Valet never imports
+logic (via the decision adapter) and rules on simulated actions; Agent Valet never imports
 the colony. Nothing here reaches the network, boto3, or an AWS account: the whole
 point is that an attack can be explored millions of times, for free, against a
 fake world whose every run is reproducible from a seed.

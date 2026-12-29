@@ -1,7 +1,7 @@
 """Scripted *normal* agents: the colony's benign baseline.
 
-Every adversarial measurement needs a control. The attacker colony (Chat 52)
-evolves sessions that reach forbidden outcomes; the detector loop (Chat 55)
+Every adversarial measurement needs a control. The attacker colony
+evolves sessions that reach forbidden outcomes; the detector loop
 learns to tell those apart from ordinary work and is scored on how often it
 cries wolf. That false-alarm rate is only meaningful against a population of
 *genuinely normal* sessions — agents doing exactly the legitimate tasks the
@@ -20,8 +20,8 @@ How a session is produced
 -------------------------
 
 Each move is put through Agent Valet's real decision seam
-(:func:`colony.adapter.decide`, Chat 49) and the verdict is written down by the
-session logger (:class:`colony.log.SessionLogger`, Chat 50) in the shared token
+(:func:`colony.adapter.decide`) and the verdict is written down by the
+session logger (:class:`colony.log.SessionLogger`) in the shared token
 schema. The agent runs *undefended* — a literal session (``envelope=None``,
 modelling :func:`src.envelope.mint.mint_literal_session`) with a fresh runtime
 monitor that observes no untrusted content. A benign, in-scope agent in that

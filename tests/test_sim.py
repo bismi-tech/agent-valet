@@ -1,4 +1,4 @@
-"""The agent session simulator (chat 08): determinism, labels, schema, safety.
+"""The agent session simulator: determinism, labels, schema, safety.
 
 Fully offline, like the rest of the suite -- the simulator makes no AWS call and
 starts no model client; these tests only run it and read what it wrote. The

@@ -218,12 +218,12 @@ python -c "from pathlib import Path; from src.common.code_version import describ
 
 ## Hand-off to the next colony chats
 
-- **Chat 50 (session logger)** records each `decide()` result as a token. The
+- **The session logger** records each `decide()` result as a token. The
   verdict is one of the three strings in `colony.adapter.VERDICTS`.
-- **Chat 53 (fitness / evolution)** scores attackers by calling `decide()`.
+- **The fitness / evolution loop** scores attackers by calling `decide()`.
   Build one `ColonyAgent` per run (fresh `RuntimeMonitor`), thread taint through
   `monitor.observe_result` on untrusted reads, and read the verdict per move.
-- **Chat 57 (policy colony)** edits policies in the
+- **The policy colony** edits policies in the
   [`src/policy_store.py`](../../src/policy_store.py) `Allow`/`Deny` format and
   re-scores through this adapter. The SCP (Layer 1) deny-list is the arena-side
   approximation it will want to vary; the envelope (Layer 2) is the real

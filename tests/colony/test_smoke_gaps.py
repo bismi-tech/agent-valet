@@ -1,4 +1,4 @@
-"""The colony CI smoke check (Chat 58): the whole pipeline, tiny and offline.
+"""The colony CI smoke check: the whole pipeline, tiny and offline.
 
 One fixed-seed round of :mod:`colony.smoke` must keep rediscovering every planted
 gap and keep the defender colony narrowing the baseline while all legit tasks

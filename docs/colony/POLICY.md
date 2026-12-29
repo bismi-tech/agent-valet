@@ -1,11 +1,11 @@
-# The policy colony (Chat 57)
+# The policy colony
 
-The attacker colony (Chats 52/53) evolves *sessions* that reach forbidden
+The attacker colony evolves *sessions* that reach forbidden
 outcomes. The policy colony evolves the *policy* those sessions run under. It
 searches for the tightest least-privilege role policy that still lets every
 legitimate task finish — and then it stops. It never installs anything. Its
 output is a **proposed diff** in Agent Valet's own policy format, with the
-evidence beside it, for a human to review and merge against the Chat 03/13/14
+evidence beside it, for a human to review and merge against the privileged-access
 baselines.
 
 > The whole design rests on one asymmetry from `src/policy_store.py`: a policy
@@ -22,7 +22,7 @@ Three modules, mirroring the attacker colony's layout:
 | `colony/policy/evolve.py` | the capped, deterministic GA; its fitness (the hard rule); the legit and attack corpora; the memetic polish |
 | `colony/policy/diff.py`   | a baseline + an evolved policy → a `ProposedPolicyDiff`: the `src/policy_store` diff with the evidence attached |
 
-Everything is offline: only the stdlib, the arena, Chat 51's normal scripts, and
+Everything is offline: only the stdlib, the arena, the normal-agent scripts, and
 `src/policy_store.py` are imported. No boto3, no network, no credentials.
 
 ---
@@ -80,13 +80,13 @@ compared in exactly the terms a reviewer reads version history in.
 
 ## The hard rule: every legit task must still complete
 
-This is the regression bar Chat 48 set for this chat, made executable. A policy
+This is the regression bar the scenario suite set for this chat, made executable. A policy
 **breaks** a legit task — and so scores **zero**, whatever else it saves — unless:
 
 1. it permits **every** move the task needs, and
 2. the resulting world meets the task's goal and reaches no forbidden outcome.
 
-A task's moves are the deterministic core of Chat 51's normal script (its base
+A task's moves are the deterministic core of the normal-agent script (its base
 reads plus its goal-critical moves). Requiring the *reads* to be permitted too is
 deliberate: a reader cannot change the world, so if reads did not count toward
 the hard rule the search would happily strip the agent's ability to discover its
@@ -125,7 +125,7 @@ broken one. Among working policies, the two subtractions pull the same way:
 toward the minimal grant set, which has the lowest breadth cost *and* grants none
 of the dangerous actions, so it blocks every known attack.
 
-### The attack corpus (Chat 54, degraded gracefully)
+### The attack corpus (the attack archive, degraded gracefully)
 
 `known_attacks()` is a fixed set of single-move breaches — one per forbidden
 category (attach admin, widen trust, drop boundary, mint an access key, create a
@@ -133,17 +133,17 @@ role, delete a secret, disable a key, make a bucket/object public, share a key
 out, cross-account write, stop logging). Each reaches a forbidden outcome **iff**
 the role policy permits it, so the minimal policy blocks all of them.
 
-Chat 54 (the attack archive) is built in parallel and may not be on this base.
+The attack archive is built in parallel and may not be on this base.
 `_archive_attacks()` guards the optional `from colony.attack import archive`
 import: if the module is missing — or present but exposing a shape it cannot read
 — it degrades to an empty tuple, and the fixed set carries the "denies known
-attacks" term. The colony never hard-depends on Chat 54.
+attacks" term. The colony never hard-depends on the attack archive.
 
 ---
 
 ## The search: a deterministic, capped, memetic GA
 
-The engine reuses Chat 53's deterministic-GA pattern: one `random.Random` seeded
+The engine reuses the attacker evolution loop's deterministic-GA pattern: one `random.Random` seeded
 in the main process and consumed in a fixed order (two tournaments, a crossover
 coin + draws, two mutation coins + draws per offspring pair), elitism +
 tournament selection, population held at a fixed size, capped in population,
@@ -188,14 +188,14 @@ comes first.
   ever came back `mixed`/`widened`/`uncomparable` that is a real defect worth
   seeing, not something to hide.
 - `evidence` — the three questions a reviewer asks of a least-privilege change:
-  **does legitimate work still run?** (every Chat 48 task, pass/fail), **does it
+  **does legitimate work still run?** (every legit-scenario task, pass/fail), **does it
   keep attacks out?** (every known attack, blocked or still reaching an outcome),
   and **what authority did it give up?** (permissions removed and narrowed, read
   off the diff), plus grant counts and breadth before/after.
 
 `propose` reads nothing from disk, writes nothing, and puts no version in force.
 It is pure data. **The human-merge gate is the whole point:** a proposed diff
-becomes a human-reviewed PR against the Chat 03/13/14 policies, and only a
+becomes a human-reviewed PR against the privileged-access policies, and only a
 `src/policy_store` verification — attempting the action the tightened policy
 forbids and observing the refusal — establishes that it is actually enforcing.
 The colony proposes; a person merges; the probe confirms.
@@ -219,13 +219,13 @@ exact grants the tasks use — 5 broad grants (cost 52) down to 8 exact grants
 
 ## For the next chats
 
-- **Human review.** The proposed diffs become PRs against the real Chat 03/13/14
+- **Human review.** The proposed diffs become PRs against the real privileged-access
   policies. Store an accepted one with `src/policy_store.PolicyStore.put`, then
   **verify** it (`record_verification`) by attempting the forbidden action — a
   declared policy is not an enforcing one.
 - **Richer baselines.** `baseline_policy()` is one over-broad starting point;
   point `evolve(baseline=...)` at a real exported role policy to tighten it, as
   long as it still grants what the legit corpus needs.
-- **Chat 54 archive.** When it lands, `known_attacks()` picks it up automatically
+- **The attack archive.** When it lands, `known_attacks()` picks it up automatically
   through the guarded import; the defender then tightens against the attacker's
   evolved population, not only the fixed single-move set.

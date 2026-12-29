@@ -2,7 +2,7 @@
 
 :mod:`colony.agents.normal` holds the *normal* (benign) agents — the control
 population the detector's false-alarm rate is measured against. Each completes
-one legit task with seeded variation and emits a session through the Chat 50
+one legit task with seeded variation and emits a session through the session
 logger, reaching the task's goal and zero forbidden outcomes.
 :mod:`colony.agents.generate` is the CLI that writes N such sessions to a
 JSON-Lines file.

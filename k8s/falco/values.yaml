@@ -17,7 +17,7 @@
 driver:
   kind: modern_ebpf
 
-# JSON output so Chat 24's Wazuh / log pipeline can parse alerts.
+# JSON output so the Wazuh / log pipeline can parse alerts.
 tty: true
 falco:
   json_output: true

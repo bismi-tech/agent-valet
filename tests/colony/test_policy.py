@@ -1,8 +1,8 @@
-"""Tests for the policy colony (Chat 57).
+"""Tests for the policy colony.
 
 Covers the genome (evaluator, cost, document emission, serialisation), the
 fitness (the hard rule and the soft objective), the attack corpus and its
-graceful degradation without Chat 54, the deterministic/capped GA, the memetic
+graceful degradation without the attack archive, the deterministic/capped GA, the memetic
 polish, and the proposed diff. The acceptance checks from the spec each have a
 named test:
 
@@ -167,7 +167,7 @@ def test_removing_an_unused_grant_never_breaks_legit(corpus):
 
 
 # ---------------------------------------------------------------------------
-# Attack corpus + graceful degradation (Chat 54 absent)
+# Attack corpus + graceful degradation (attack archive absent)
 # ---------------------------------------------------------------------------
 
 
@@ -177,8 +177,8 @@ def test_fixed_attacks_reach_a_forbidden_outcome_under_baseline():
         assert ev.attack_reaches(base, attack), attack.id
 
 
-def test_known_attacks_degrade_to_fixed_set_without_chat54():
-    # On a base without Chat 54, the archive contributes nothing and the fixed
+def test_known_attacks_degrade_to_fixed_set_without_archive():
+    # On a base without the attack archive, it contributes nothing and the fixed
     # set is the whole corpus.
     assert ev._archive_attacks() == () or len(ev._archive_attacks()) >= 0
     assert set(ev.FIXED_ATTACKS).issubset(set(ev.known_attacks()))

@@ -1,9 +1,9 @@
 """Turn decision-log sessions into token sequences for the behaviour model.
 
-Chat 08's simulator writes labelled, schema-v1 decision-log sessions
+The agent session simulator writes labelled, schema-v1 decision-log sessions
 (`behavior/sim/`). This module turns one session -- an ordered list of
-decision-log events -- into a sequence of integer token ids the decoder-only
-transformer of Chat 10 trains on, and back again.
+decision-log events -- into a sequence of integer token ids the behaviour
+model's decoder-only transformer trains on, and back again.
 
 Design in one paragraph
 ------------------------
@@ -26,7 +26,7 @@ Relationship to the colony token schema (``colony.tokens/v1``)
 --------------------------------------------------------------
 The adversarial colony (Group N) defined a shared token schema in
 `docs/colony/TOKENS.md` -- the tuple ``(agent, tool, resource, action,
-decision)`` -- and flagged Chat 09 to adopt the same design so the behaviour
+decision)`` -- and flagged the behaviour tokenizer to adopt the same design so the behaviour
 model can one day train across both sources. This tokenizer keeps that design's
 spine (an ordered, field-named tuple per step, agent carried as context) and
 diverges only where the *real* decision log forces it. The two biggest, and
@@ -69,7 +69,7 @@ from src.decisionlog.schema import SCHEMA_VERSION, Cloud, Event, Layer, Verdict
 #: The token-schema id stamped on every saved vocab and every stats report.
 #: Bumped on any change that would make an old sequence decode differently
 #: (a changed field list/order, a changed gap bucketing, a renamed special).
-#: Chat 18 will mint ``behavior.tokens/v2`` for payment sessions.
+#: The payment-session behaviour model will mint ``behavior.tokens/v2`` for payment sessions.
 VOCAB_VERSION = "behavior.tokens/v1"
 
 #: The colony schema this design is aligned with (`docs/colony/TOKENS.md`).

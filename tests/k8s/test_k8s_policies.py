@@ -1,4 +1,4 @@
-"""Offline checks for the Chat 28 Kubernetes security artifacts.
+"""Offline checks for the Kubernetes security artifacts.
 
 Standard library only (no PyYAML, no cluster, no network, no cloud creds) so
 this runs under plain `pytest`. Two kinds of check:

@@ -21,7 +21,7 @@ Genomes are plain, hashable, serialisable data (``to_list``/``from_list`` and
 ``to_json``/``from_json``), so an evolutionary run can checkpoint a population to
 disk and resume it exactly. :meth:`Genome.to_actions` resolves a genome to the
 catalog :class:`~colony.arena.catalog.Action` objects that
-:func:`colony.arena.state.replay` consumes, which is how Chat 53 turns a genome
+:func:`colony.arena.state.replay` consumes, which is how the evolution loop turns a genome
 into a final :class:`~colony.arena.state.WorldState` to score.
 """
 

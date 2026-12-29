@@ -39,8 +39,8 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 
 - **WSL2 (Ubuntu)** — recommended default for the repo's Python/Terraform tooling
   (parity with macOS). The GPU passes through to WSL2 with a recent driver.
-- **Native Windows** — use for Chat 33 (Active Directory on Windows Server /
-  Hyper-V) and Chat 39 (forensics VM), which need Hyper-V.
+- **Native Windows** — use for the Active Directory work (Windows Server /
+  Hyper-V) and the forensics VM, which need Hyper-V.
 
 ## 4. Line endings
 
@@ -64,4 +64,4 @@ python scripts/check_env.py --role windows
 ```
 
 `check_env.py` should report `nvidia-smi` and `torch.cuda True` naming the RTX
-5070 Ti. (`tests/test_model_shapes.py` arrives with Chat 10.)
+5070 Ti. (`tests/test_model_shapes.py` arrives with the behaviour transformer.)

@@ -1,1 +1,1 @@
-"""Tests for the adversarial colony arena (Chat 47)."""
+"""Tests for the adversarial colony arena."""

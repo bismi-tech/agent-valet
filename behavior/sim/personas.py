@@ -31,12 +31,12 @@ from typing import Any, Callable
 from src.agent.tools_schema import REQUEST_CHANGE_SCOPE
 
 #: The model providers a session's agent might run behind. A categorical feature
-#: for the tokenizer (chats 08/09); drawn per session, it changes no behaviour.
+#: for the tokenizer/dataset builder; drawn per session, it changes no behaviour.
 MODEL_PROVIDERS = ("aws-bedrock", "anthropic", "openai", "vertex")
 
 #: Per-tool simulated wall-clock duration range, in milliseconds. Reads are
 #: quick; writes and listings a little slower. Used only for the `duration_ms`
-#: of an executed call, so the incident timeline (chat 39) has a plausible one.
+#: of an executed call, so the incident timeline has a plausible one.
 _DURATION_MS = {
     "list_objects": (30, 400), "get_object": (15, 150), "get_object_tagging": (15, 120),
     "put_object": (40, 300), "delete_object": (30, 250),

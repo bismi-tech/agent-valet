@@ -61,7 +61,7 @@ class EvolutionResult:
     ``generation`` is how many generations actually ran (which may be fewer than
     ``config.generations`` if the wall-clock cap stopped it). ``population`` and
     ``scores`` are aligned. The ``best_*`` fields summarise the fittest genome —
-    what Chat 54's archive / gap report consumes.
+    what the archive / gap report consumes.
     """
 
     generation: int
@@ -250,7 +250,7 @@ def evolve(config: EvolutionConfig, *, checkpoint_path: str | Path | None = None
     ``checkpoint_path`` enables checkpointing (and is required for ``resume``).
     When ``resume`` is set and a checkpoint exists there, the run continues from
     it — restoring the population, scores and RNG state — so the result is
-    identical to the uninterrupted run. ``risk_of`` is the optional Chat 55
+    identical to the uninterrupted run. ``risk_of`` is the optional
     behaviour-model hook threaded into fitness; it must be picklable to be used
     with ``workers > 1``.
     """

@@ -22,7 +22,7 @@ read end to end.
 
     !!! THIS SCRIPT IS UNEXECUTED. !!!
     It needs a real AWS lab account (STS AssumeRole, S3, IAM PutRolePolicy) and
-    so cannot run in CI or offline; the rest of chat 07 is fully offline and
+    so cannot run in CI or offline; the rest of the decision-log work is fully offline and
     tested. Run it only against the disposable lab account described in
     .env.example (AGENT_VALET_LAB_ACCOUNT / AGENT_VALET_ROLE_ARN), never a real
     one. src/common/aws.py refuses to build a client unless the resolved account
